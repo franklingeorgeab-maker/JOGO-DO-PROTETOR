@@ -101,7 +101,7 @@ export const EpiInspector: React.FC<EpiInspectorProps> = ({ shift, onFinishInspe
             <Shield className="w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white tracking-tight">Bancada de EPIs - Portaria</h2>
+            <h2 className="text-lg font-bold text-white tracking-tight">Bancada de EPIs - Segurança do Trabalho (SST)</h2>
             <p className="text-xs text-slate-400 font-mono">Escolha uma opção de proteção auditiva</p>
           </div>
         </div>

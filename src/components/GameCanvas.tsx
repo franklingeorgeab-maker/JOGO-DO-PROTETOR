@@ -47,7 +47,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     interact: false
   });
 
-  const [currentZone, setCurrentZone] = useState<string>('Portaria');
+  const [currentZone, setCurrentZone] = useState<string>('Segurança do Trabalho (SST)');
   const [ambientDb, setAmbientDb] = useState<number>(55);
   
   // Particles for machines and steam pipes
@@ -76,7 +76,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ];
 
     switch (level) {
-      case 1: // Portaria
+      case 1: // Segurança do Trabalho (SST)
         return [
           ...baseSolids,
           { x: 380, y: 200, w: 200, h: 100, name: 'Mesa de Inspeção de EPI' }
@@ -126,28 +126,28 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     switch (level) {
       case 1:
         return [
-          { x: 480, y: 250, r: 60, id: 'inspect_table', label: 'Bancada de Inspeção' }
+          { x: 480, y: 250, r: 140, id: 'inspect_table', label: 'Bancada de Inspeção' }
         ];
       case 3:
         return [
-          { x: 480, y: 240, r: 60, id: 'supervisor_npc', label: 'Supervisor Carlos' }
+          { x: 480, y: 240, r: 110, id: 'supervisor_npc', label: 'Supervisor Carlos' }
         ];
       case 4:
         const list = [
-          { x: 240, y: 155, r: 60, id: 'cafeteria_table', label: 'Mesa de Almoço' }
+          { x: 240, y: 155, r: 140, id: 'cafeteria_table', label: 'Mesa de Almoço' }
         ];
         // If they lost their EPI, Amanda (SST) spawns near the exit door to deliver replacement
         if (gameState.equippedEpi === null) {
-          list.push({ x: 820, y: 270, r: 60, id: 'sst_npc', label: 'Amanda (Técnica de SST)' });
+          list.push({ x: 820, y: 270, r: 110, id: 'sst_npc', label: 'Amanda (Técnica de SST)' });
         }
         return list;
       case 5:
         return [
-          { x: 480, y: 240, r: 60, id: 'saboteur_npc', label: 'Colega Marcos' }
+          { x: 480, y: 240, r: 140, id: 'saboteur_npc', label: 'Colega Marcos' }
         ];
       case 7:
         return [
-          { x: 480, y: 320, r: 60, id: 'locker_workbench', label: 'Bancada de Higienização' }
+          { x: 480, y: 320, r: 140, id: 'locker_workbench', label: 'Bancada de Higienização' }
         ];
       default:
         return [];
@@ -156,12 +156,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
   // Sound check & Zone status mapping based on current room level
   useEffect(() => {
-    let zoneStr = 'Portaria';
+    let zoneStr = 'Segurança do Trabalho (SST)';
     let db = 55;
 
     const level = gameState.currentLevel;
     if (level === 1) {
-      zoneStr = 'Portaria (Recepção)';
+      zoneStr = 'Segurança do Trabalho (SST)';
       db = 55;
     } else if (level === 2) {
       zoneStr = 'Chão de Fábrica (Entrada)';
@@ -258,7 +258,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
   };
 
-  const handleTouchDirection = (dir: 'up' | 'down' | 'left' | 'right', active: boolean) => {
+  const handleTouchDirection = (dir: 'up' | 'down' | 'left' | 'right', active: boolean, e?: React.TouchEvent | React.MouseEvent) => {
+    if (e && e.cancelable) {
+      e.preventDefault();
+    }
     setTouchKeys(prev => ({ ...prev, [dir]: active }));
     audioEngine.resume();
   };
@@ -557,6 +560,68 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     // Door Passage Floor
     ctx.fillStyle = '#10b981';
     ctx.fillRect(928, 180, 32, 180);
+
+    // Dynamic Safety Sign next to the door (SST Standard)
+    ctx.fillStyle = '#fbbf24'; // Warning yellow
+    ctx.fillRect(835, 115, 90, 50);
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(835, 115, 90, 50);
+    
+    // Draw sign hazard header (black stripes / bar)
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(835, 115, 90, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 8px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('AVISO DE SEGURANÇA', 880, 125);
+
+    // Sign message based on Level
+    ctx.fillStyle = '#000000';
+    ctx.font = '900 7.5px sans-serif';
+    if (level === 1) {
+      ctx.fillText('👉 CHÃO DE FÁBRICA', 880, 138);
+      ctx.font = 'bold 6.5px monospace';
+      ctx.fillText('RUÍDO ALTÍSSIMO > 85dB', 880, 147);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('USO DE EPI OBRIGATÓRIO', 880, 157);
+    } else if (level === 2) {
+      ctx.fillText('👉 COMPRESSORES', 880, 138);
+      ctx.font = 'bold 6.5px monospace';
+      ctx.fillText('ÁREA DE ALTO RUÍDO', 880, 147);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('ABAFADOR ACOPLADO!', 880, 157);
+    } else if (level === 3) {
+      ctx.fillText('👉 REFEITÓRIO', 880, 138);
+      ctx.font = 'bold 6.5px monospace';
+      ctx.fillText('ÁREA DE ALIMENTAÇÃO', 880, 147);
+      ctx.fillStyle = '#16a34a';
+      ctx.fillText('HIGIENIZE SUAS MÃOS', 880, 157);
+    } else if (level === 4) {
+      ctx.fillText('👉 RETORNO FÁBRICA', 880, 138);
+      ctx.font = 'bold 6.5px monospace';
+      ctx.fillText('ENTRADA NO SETOR 2', 880, 147);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('PROTEÇÃO REQUERIDA', 880, 157);
+    } else if (level === 5) {
+      ctx.fillText('👉 TUBULAÇÕES', 880, 138);
+      ctx.font = 'bold 6.5px monospace';
+      ctx.fillText('RISCO VAPOR / EXTREMO', 880, 147);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('CUIDADO: 105 dB!', 880, 157);
+    } else if (level === 6) {
+      ctx.fillText('👉 VESTIÁRIO', 880, 138);
+      ctx.font = 'bold 6.5px monospace';
+      ctx.fillText('HIGIENIZAÇÃO DE EPI', 880, 147);
+      ctx.fillStyle = '#16a34a';
+      ctx.fillText('GUARDE SEU PROTETOR', 880, 157);
+    } else if (level === 7) {
+      ctx.fillText('👉 AMBULATÓRIO', 880, 138);
+      ctx.font = 'bold 6.5px monospace';
+      ctx.fillText('EXAME DE AUDIOMETRIA', 880, 147);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillText('AVALIAÇÃO DE SAÚDE', 880, 157);
+    }
 
     // Header Display UI
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -916,45 +981,45 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       </AnimatePresence>
 
       {/* DIRECTIONAL ON-SCREEN CONTROLS FOR ACCESSIBILITY */}
-      <div className="absolute bottom-4 left-4 flex flex-col gap-1.5 opacity-60 hover:opacity-100 transition-opacity z-20 pointer-events-none" id="directional-hud">
+      <div className="absolute bottom-4 left-4 flex flex-col gap-1.5 opacity-80 hover:opacity-100 transition-opacity z-20 pointer-events-none" id="directional-hud">
         <div className="flex justify-center pointer-events-auto">
           <button
-            onMouseDown={() => handleTouchDirection('up', true)}
-            onMouseUp={() => handleTouchDirection('up', false)}
-            onTouchStart={() => handleTouchDirection('up', true)}
-            onTouchEnd={() => handleTouchDirection('up', false)}
-            className="w-12 h-12 bg-slate-800/80 border border-slate-700/60 rounded-xl flex items-center justify-center text-slate-300 active:bg-blue-600 transition-all shadow-md select-none"
+            onMouseDown={(e) => handleTouchDirection('up', true, e)}
+            onMouseUp={(e) => handleTouchDirection('up', false, e)}
+            onTouchStart={(e) => handleTouchDirection('up', true, e)}
+            onTouchEnd={(e) => handleTouchDirection('up', false, e)}
+            className="w-14 h-14 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl flex items-center justify-center text-amber-400 active:bg-amber-500 active:text-slate-950 transition-all shadow-lg select-none"
           >
-            <ArrowUp className="w-6 h-6" />
+            <ArrowUp className="w-7 h-7" />
           </button>
         </div>
         <div className="flex gap-1.5 pointer-events-auto">
           <button
-            onMouseDown={() => handleTouchDirection('left', true)}
-            onMouseUp={() => handleTouchDirection('left', false)}
-            onTouchStart={() => handleTouchDirection('left', true)}
-            onTouchEnd={() => handleTouchDirection('left', false)}
-            className="w-12 h-12 bg-slate-800/80 border border-slate-700/60 rounded-xl flex items-center justify-center text-slate-300 active:bg-blue-600 transition-all shadow-md select-none"
+            onMouseDown={(e) => handleTouchDirection('left', true, e)}
+            onMouseUp={(e) => handleTouchDirection('left', false, e)}
+            onTouchStart={(e) => handleTouchDirection('left', true, e)}
+            onTouchEnd={(e) => handleTouchDirection('left', false, e)}
+            className="w-14 h-14 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl flex items-center justify-center text-amber-400 active:bg-amber-500 active:text-slate-950 transition-all shadow-lg select-none"
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="w-7 h-7" />
           </button>
           <button
-            onMouseDown={() => handleTouchDirection('down', true)}
-            onMouseUp={() => handleTouchDirection('down', false)}
-            onTouchStart={() => handleTouchDirection('down', true)}
-            onTouchEnd={() => handleTouchDirection('down', false)}
-            className="w-12 h-12 bg-slate-800/80 border border-slate-700/60 rounded-xl flex items-center justify-center text-slate-300 active:bg-blue-600 transition-all shadow-md select-none"
+            onMouseDown={(e) => handleTouchDirection('down', true, e)}
+            onMouseUp={(e) => handleTouchDirection('down', false, e)}
+            onTouchStart={(e) => handleTouchDirection('down', true, e)}
+            onTouchEnd={(e) => handleTouchDirection('down', false, e)}
+            className="w-14 h-14 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl flex items-center justify-center text-amber-400 active:bg-amber-500 active:text-slate-950 transition-all shadow-lg select-none"
           >
-            <ArrowDown className="w-6 h-6" />
+            <ArrowDown className="w-7 h-7" />
           </button>
           <button
-            onMouseDown={() => handleTouchDirection('right', true)}
-            onMouseUp={() => handleTouchDirection('right', false)}
-            onTouchStart={() => handleTouchDirection('right', true)}
-            onTouchEnd={() => handleTouchDirection('right', false)}
-            className="w-12 h-12 bg-slate-800/80 border border-slate-700/60 rounded-xl flex items-center justify-center text-slate-300 active:bg-blue-600 transition-all shadow-md select-none"
+            onMouseDown={(e) => handleTouchDirection('right', true, e)}
+            onMouseUp={(e) => handleTouchDirection('right', false, e)}
+            onTouchStart={(e) => handleTouchDirection('right', true, e)}
+            onTouchEnd={(e) => handleTouchDirection('right', false, e)}
+            className="w-14 h-14 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl flex items-center justify-center text-amber-400 active:bg-amber-500 active:text-slate-950 transition-all shadow-lg select-none"
           >
-            <ArrowRight className="w-6 h-6" />
+            <ArrowRight className="w-7 h-7" />
           </button>
         </div>
       </div>
@@ -962,9 +1027,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       <div className="absolute bottom-4 right-4 pointer-events-auto z-20" id="interact-action-hud">
         <button
           onClick={checkInteractions}
-          className="px-5 py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm rounded-2xl active:scale-95 transition-all shadow-lg border border-blue-500/30 flex items-center gap-2 select-none"
+          onTouchStart={(e) => {
+            if (e.cancelable) e.preventDefault();
+            checkInteractions();
+          }}
+          className="px-6 py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base rounded-2xl active:scale-95 transition-all shadow-xl shadow-amber-500/20 border border-amber-400/40 flex items-center gap-2 select-none"
         >
-          <Shield className="w-4 h-4" />
+          <Shield className="w-5 h-5" />
           INTERAGIR [E]
         </button>
       </div>

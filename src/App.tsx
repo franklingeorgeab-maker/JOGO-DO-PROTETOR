@@ -39,7 +39,7 @@ export default function App() {
   } | null>(null);
 
   // HUD variables synced with canvas position
-  const [currentZone, setCurrentZone] = useState('Portaria');
+  const [currentZone, setCurrentZone] = useState('Segurança do Trabalho (SST)');
   const [ambientDb, setAmbientDb] = useState(55);
 
   // Trigger audio engine on initial action
@@ -656,47 +656,47 @@ export default function App() {
       <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-blue-900/10 via-slate-950 to-slate-950 pointer-events-none" />
 
       {/* HEADER NAV */}
-      <header className="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md z-30 sticky top-0 px-4 py-3.5 flex justify-between items-center">
-        <div className="flex items-center gap-2.5">
-          <div className="bg-blue-600 p-2 rounded-lg font-black text-xs text-white tracking-widest flex items-center gap-1 shadow-lg shadow-blue-900/30">
-            <Shield className="w-4 h-4 animate-pulse" /> EPI PRO
+      <header className="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md z-30 sticky top-0 px-3 py-2.5 md:px-4 md:py-3.5 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <div className="bg-blue-600 p-1.5 md:p-2 rounded-lg font-black text-[10px] md:text-xs text-white tracking-widest flex items-center gap-1 shadow-lg shadow-blue-900/30">
+            <Shield className="w-3.5 h-3.5 md:w-4 md:h-4 animate-pulse" /> EPI PRO
           </div>
           <div>
-            <h1 className="text-sm font-black tracking-tight text-white uppercase font-sans">EPI Protetor Auditivo RPG</h1>
-            <p className="text-[10px] text-slate-400 font-semibold font-mono tracking-wider">Treinamento Ocupacional Interativo NR 15 / NR 6</p>
+            <h1 className="text-xs md:text-sm font-black tracking-tight text-white uppercase font-sans">EPI Protetor Auditivo RPG</h1>
+            <p className="text-[8px] md:text-[10px] text-slate-400 font-semibold font-mono tracking-wider">Treinamento NR 15 / NR 6 — Segurança do Trabalho</p>
           </div>
         </div>
 
         {/* Audio buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {gameState.isMuted ? (
             <button
               onClick={unmuteAudio}
-              className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+              className="px-2 md:px-3 py-1 md:py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 rounded-lg text-[10px] md:text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
             >
-              <VolumeX className="w-3.5 h-3.5" /> Ativar Som
+              <VolumeX className="w-3 h-3 md:w-3.5 md:h-3.5" /> Ativar Som
             </button>
           ) : (
             <button
               onClick={toggleMute}
-              className="px-3 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+              className="px-2 md:px-3 py-1 md:py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 rounded-lg text-[10px] md:text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
             >
-              <Volume2 className="w-3.5 h-3.5" /> Mutar
+              <Volume2 className="w-3 h-3 md:w-3.5 md:h-3.5" /> Mutar
             </button>
           )}
 
           <button
             onClick={handleRestart}
-            className="p-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-lg border border-slate-800 transition-all cursor-pointer"
+            className="p-1 md:p-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-lg border border-slate-800 transition-all cursor-pointer"
             title="Reiniciar Simulação"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-3.5 h-3.5" />
           </button>
         </div>
       </header>
 
       {/* CORE SCREENS */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 md:py-8 flex flex-col justify-center items-center z-20">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-2 py-3 md:px-4 md:py-8 flex flex-col justify-center items-center z-20">
         
         {/* SCREEN 1: SHIFT SELECTION */}
         {activeScreen === 'shift_selection' && (

@@ -1,0 +1,6 @@
+{
+  "name": "EPI Protetor Auditivo RPG",
+  "description": "An interactive 2D top-down training RPG about hearing protection safety in an industrial factory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

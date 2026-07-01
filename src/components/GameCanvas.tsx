@@ -47,6 +47,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     interact: false
   });
 
+  // Joystick states for finger touch drag
+  const [joystickOffset, setJoystickOffset] = useState({ x: 0, y: 0 });
+  const joystickActive = useRef(false);
+  const joystickStart = useRef({ x: 0, y: 0 });
+
   const [currentZone, setCurrentZone] = useState<string>('Segurança do Trabalho (SST)');
   const [ambientDb, setAmbientDb] = useState<number>(55);
   
@@ -264,6 +269,74 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
     setTouchKeys(prev => ({ ...prev, [dir]: active }));
     audioEngine.resume();
+  };
+
+  const handleJoystickStart = (e: React.TouchEvent | React.MouseEvent) => {
+    let clientX = 0;
+    let clientY = 0;
+    if ('touches' in e) {
+      if (e.touches.length === 0) return;
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    joystickStart.current = { x: clientX, y: clientY };
+    joystickActive.current = true;
+    audioEngine.resume();
+  };
+
+  const handleJoystickMove = (e: React.TouchEvent | React.MouseEvent) => {
+    if (!joystickActive.current) return;
+    
+    let clientX = 0;
+    let clientY = 0;
+    if ('touches' in e) {
+      if (e.touches.length === 0) return;
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+
+    const dx = clientX - joystickStart.current.x;
+    const dy = clientY - joystickStart.current.y;
+    const dist = Math.hypot(dx, dy);
+    const maxRadius = 35; // Maximum travel in px
+
+    let offset = { x: dx, y: dy };
+    if (dist > maxRadius) {
+      offset = {
+        x: (dx / dist) * maxRadius,
+        y: (dy / dist) * maxRadius
+      };
+    }
+
+    setJoystickOffset(offset);
+
+    // Map to discrete directions for simple engine movement
+    const threshold = 12;
+    setTouchKeys({
+      up: offset.y < -threshold,
+      down: offset.y > threshold,
+      left: offset.x < -threshold,
+      right: offset.x > threshold,
+      interact: false
+    });
+  };
+
+  const handleJoystickEnd = () => {
+    joystickActive.current = false;
+    setJoystickOffset({ x: 0, y: 0 });
+    setTouchKeys({
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+      interact: false
+    });
   };
 
   // Level 6 Pipe Burst triggering logic
@@ -932,111 +1005,130 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   };
 
   return (
-    <div className="relative w-full aspect-[16/9] bg-slate-950 border-4 border-slate-900 rounded-2xl overflow-hidden shadow-2xl" id="canvas-container">
-      <canvas
-        ref={canvasRef}
-        width={960}
-        height={540}
-        className="w-full h-full block cursor-crosshair"
-        id="game-viewport"
-      />
+    <div className="w-full flex flex-col select-none" id="gameplay-viewport-column">
+      
+      {/* 1. Visual game view screen (strictly 16:9) */}
+      <div className="relative w-full aspect-[16/9] bg-slate-950 border-2 border-slate-900 rounded-2xl overflow-hidden shadow-2xl" id="canvas-container">
+        <canvas
+          ref={canvasRef}
+          width={960}
+          height={540}
+          className="w-full h-full block cursor-crosshair"
+          id="game-viewport"
+        />
 
-      {/* QUICK TIME VALVE POPUP (Level 6) */}
-      <AnimatePresence>
-        {pipeBurstActive && (
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0 }}
-            className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 backdrop-blur-sm z-30"
-            id="qte-container"
-          >
-            <div className="bg-red-950 border-4 border-red-500 rounded-3xl p-8 max-w-md text-center shadow-2xl relative animate-bounce" id="qte-box">
-              <div className="absolute top-3 right-3 bg-red-600 text-white font-mono text-xs px-2.5 py-1 rounded-full border border-red-400">
-                ⏳ {pipeBurstTimer.toFixed(1)}s
-              </div>
-              
-              <AlertTriangle className="w-16 h-16 text-yellow-400 mx-auto mb-4 animate-pulse" />
-              <h3 className="text-xl font-extrabold text-red-100 tracking-tight uppercase">💥 TUBO RUPTURADO!</h3>
-              <p className="text-sm text-red-300 mt-2 leading-relaxed">
-                O vapor de alta pressão está escapando a 110 decibéis! Acople os protetores auditivos (ou cubra os ouvidos) imediatamente!
-              </p>
+        {/* QUICK TIME VALVE POPUP (Level 6) */}
+        <AnimatePresence>
+          {pipeBurstActive && (
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              className="absolute inset-0 flex flex-col items-center justify-center bg-black/65 backdrop-blur-sm z-30"
+              id="qte-container"
+            >
+              <div className="bg-red-950 border-4 border-red-500 rounded-3xl p-8 max-w-md text-center shadow-2xl relative animate-bounce" id="qte-box">
+                <div className="absolute top-3 right-3 bg-red-600 text-white font-mono text-xs px-2.5 py-1 rounded-full border border-red-400">
+                  ⏳ {pipeBurstTimer.toFixed(1)}s
+                </div>
+                
+                <AlertTriangle className="w-16 h-16 text-yellow-400 mx-auto mb-4 animate-pulse" />
+                <h3 className="text-xl font-extrabold text-red-100 tracking-tight uppercase">💥 TUBO RUPTURADO!</h3>
+                <p className="text-sm text-red-300 mt-2 leading-relaxed">
+                  O vapor de alta pressão está escapando a 110 decibéis! Acople os protetores auditivos (ou cubra os ouvidos) imediatamente!
+                </p>
 
-              <div className="mt-6 flex flex-col gap-2">
-                <button
-                  id="qte-action-btn"
-                  onClick={handlePipeBurstAction}
-                  className="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-black py-4 px-6 rounded-2xl text-base shadow-lg hover:shadow-yellow-500/20 active:scale-95 transition-all flex items-center justify-center gap-2"
-                >
-                  <Shield className="w-5 h-5" />
-                  PRESSIONE PARA PROTEGER OS OUVIDOS!
-                </button>
-                <div className="text-[10px] text-red-400 font-mono mt-1">
-                  Reaja rapidamente para evitar perda imediata de audição.
+                <div className="mt-6 flex flex-col gap-2">
+                  <button
+                    id="qte-action-btn"
+                    onClick={handlePipeBurstAction}
+                    className="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-black py-4 px-6 rounded-2xl text-base shadow-lg hover:shadow-yellow-500/20 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Shield className="w-5 h-5" />
+                    PRESSIONE PARA PROTEGER!
+                  </button>
                 </div>
               </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* 2. Interactive Retro Handheld Gamepad (Tactile layout) */}
+      <div className="w-full mt-3 bg-slate-900/90 border-2 border-slate-800/80 rounded-[28px] p-4 flex justify-between items-center h-[170px] relative select-none shadow-xl" id="handheld-controller-deck">
+        
+        {/* Left Side: Tactile Joystick for multi-directional touch dragging */}
+        <div className="flex items-center justify-center pl-2 select-none" id="controller-joystick-zone">
+          <div
+            className="w-24 h-24 bg-slate-950/90 rounded-full border-[3px] border-slate-700/80 flex items-center justify-center relative touch-none select-none active:border-amber-500/60 shadow-inner transition-colors cursor-grab active:cursor-grabbing"
+            onTouchStart={handleJoystickStart}
+            onTouchMove={handleJoystickMove}
+            onTouchEnd={handleJoystickEnd}
+            onMouseDown={handleJoystickStart}
+            onMouseMove={handleJoystickMove}
+            onMouseUp={handleJoystickEnd}
+            onMouseLeave={handleJoystickEnd}
+          >
+            {/* Outer decorative guides */}
+            <div className="absolute top-1 w-1.5 h-1.5 bg-slate-700 rounded-full" />
+            <div className="absolute bottom-1 w-1.5 h-1.5 bg-slate-700 rounded-full" />
+            <div className="absolute left-1 w-1.5 h-1.5 bg-slate-700 rounded-full" />
+            <div className="absolute right-1 w-1.5 h-1.5 bg-slate-700 rounded-full" />
+
+            {/* Simulated cross lines */}
+            <div className="absolute inset-0 border-t border-b border-slate-900/40 w-full h-0 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="absolute inset-0 border-l border-r border-slate-900/40 h-full w-0 left-1/2 -translate-x-1/2 pointer-events-none" />
+
+            {/* Joystick Inner Knob */}
+            <div
+              className="w-11 h-11 bg-slate-800 rounded-full border-2 border-slate-950 absolute shadow-2xl flex items-center justify-center text-[10px] font-black text-slate-400 select-none pointer-events-none"
+              style={{
+                transform: `translate(${joystickOffset.x}px, ${joystickOffset.y}px)`,
+                boxShadow: joystickActive.current ? '0 0 15px rgba(245, 158, 11, 0.4)' : 'none',
+                borderColor: joystickActive.current ? '#f59e0b' : '#090d16'
+              }}
+            >
+              <div className="w-4 h-4 bg-amber-500/20 rounded-full border border-amber-500/40" />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
 
-      {/* DIRECTIONAL ON-SCREEN CONTROLS FOR ACCESSIBILITY */}
-      <div className="absolute bottom-4 left-4 flex flex-col gap-1.5 opacity-80 hover:opacity-100 transition-opacity z-20 pointer-events-none" id="directional-hud">
-        <div className="flex justify-center pointer-events-auto">
+        {/* Center Section: Joystick instructions */}
+        <div className="flex flex-col items-center justify-center text-center opacity-60 px-2" id="controller-label-zone">
+          <span className="text-[8px] font-bold tracking-widest text-slate-500 uppercase">Analógico de Toque</span>
+          <span className="text-[7px] font-mono text-slate-500 uppercase mt-0.5">Arraste para mover</span>
+        </div>
+
+        {/* Right Side: Primary Action Button A (Interagir) and Secondary B (QTE) */}
+        <div className="flex items-center gap-4 pr-2 select-none" id="controller-buttons-zone">
+          
+          {/* Action B (QTE or Quick Snap) */}
           <button
-            onMouseDown={(e) => handleTouchDirection('up', true, e)}
-            onMouseUp={(e) => handleTouchDirection('up', false, e)}
-            onTouchStart={(e) => handleTouchDirection('up', true, e)}
-            onTouchEnd={(e) => handleTouchDirection('up', false, e)}
-            className="w-14 h-14 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl flex items-center justify-center text-amber-400 active:bg-amber-500 active:text-slate-950 transition-all shadow-lg select-none"
+            onClick={handlePipeBurstAction}
+            className={`w-12 h-12 bg-rose-600 border-[3px] border-slate-950 text-white rounded-full flex flex-col items-center justify-center shadow-lg active:scale-90 transition-transform cursor-pointer relative select-none ${
+              pipeBurstActive ? 'animate-pulse ring-4 ring-rose-500/30' : 'opacity-60'
+            }`}
           >
-            <ArrowUp className="w-7 h-7" />
+            <Shield className="w-4 h-4 text-white" />
+            <span className="text-[7px] uppercase tracking-widest font-extrabold mt-0.5 text-rose-200">Reagir</span>
+          </button>
+
+          {/* Action A (Interagir) */}
+          <button
+            onClick={checkInteractions}
+            onTouchStart={(e) => {
+              if (e.cancelable) e.preventDefault();
+              checkInteractions();
+            }}
+            className="w-18 h-18 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 active:scale-90 text-slate-950 rounded-full shadow-2xl flex flex-col items-center justify-center border-[4px] border-slate-950 select-none cursor-pointer font-sans"
+          >
+            <span className="text-[9px] uppercase font-black tracking-widest text-slate-950/70 font-sans">Ação</span>
+            <span className="text-sm font-black -mt-1 font-sans">[E]</span>
           </button>
         </div>
-        <div className="flex gap-1.5 pointer-events-auto">
-          <button
-            onMouseDown={(e) => handleTouchDirection('left', true, e)}
-            onMouseUp={(e) => handleTouchDirection('left', false, e)}
-            onTouchStart={(e) => handleTouchDirection('left', true, e)}
-            onTouchEnd={(e) => handleTouchDirection('left', false, e)}
-            className="w-14 h-14 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl flex items-center justify-center text-amber-400 active:bg-amber-500 active:text-slate-950 transition-all shadow-lg select-none"
-          >
-            <ArrowLeft className="w-7 h-7" />
-          </button>
-          <button
-            onMouseDown={(e) => handleTouchDirection('down', true, e)}
-            onMouseUp={(e) => handleTouchDirection('down', false, e)}
-            onTouchStart={(e) => handleTouchDirection('down', true, e)}
-            onTouchEnd={(e) => handleTouchDirection('down', false, e)}
-            className="w-14 h-14 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl flex items-center justify-center text-amber-400 active:bg-amber-500 active:text-slate-950 transition-all shadow-lg select-none"
-          >
-            <ArrowDown className="w-7 h-7" />
-          </button>
-          <button
-            onMouseDown={(e) => handleTouchDirection('right', true, e)}
-            onMouseUp={(e) => handleTouchDirection('right', false, e)}
-            onTouchStart={(e) => handleTouchDirection('right', true, e)}
-            onTouchEnd={(e) => handleTouchDirection('right', false, e)}
-            className="w-14 h-14 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl flex items-center justify-center text-amber-400 active:bg-amber-500 active:text-slate-950 transition-all shadow-lg select-none"
-          >
-            <ArrowRight className="w-7 h-7" />
-          </button>
-        </div>
+
       </div>
 
-      <div className="absolute bottom-4 right-4 pointer-events-auto z-20" id="interact-action-hud">
-        <button
-          onClick={checkInteractions}
-          onTouchStart={(e) => {
-            if (e.cancelable) e.preventDefault();
-            checkInteractions();
-          }}
-          className="px-6 py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base rounded-2xl active:scale-95 transition-all shadow-xl shadow-amber-500/20 border border-amber-400/40 flex items-center gap-2 select-none"
-        >
-          <Shield className="w-5 h-5" />
-          INTERAGIR [E]
-        </button>
-      </div>
     </div>
   );
 };

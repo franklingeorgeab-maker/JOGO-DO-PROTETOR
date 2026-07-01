@@ -227,9 +227,7 @@ export const WorkbenchMiniGame: React.FC<WorkbenchMiniGameProps> = ({ onComplete
                   onClick={() => handleSelectOption(idx)}
                   className={`w-full text-left p-4 rounded-xl border transition-all text-sm leading-relaxed ${
                     selectedOption === idx
-                      ? opt.isCorrect
-                        ? 'border-emerald-500 bg-emerald-500/5 text-emerald-300'
-                        : 'border-red-500 bg-red-500/5 text-red-300'
+                      ? 'border-blue-500 bg-blue-500/5 text-blue-300'
                       : 'border-slate-800 bg-slate-900/30 hover:border-slate-700 hover:bg-slate-900/50 text-slate-300'
                   }`}
                 >
@@ -237,13 +235,11 @@ export const WorkbenchMiniGame: React.FC<WorkbenchMiniGameProps> = ({ onComplete
                     <div
                       className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center border text-xs font-bold ${
                         selectedOption === idx
-                          ? opt.isCorrect
-                            ? 'border-emerald-500 bg-emerald-500 text-slate-950'
-                            : 'border-red-500 bg-red-500 text-white'
+                          ? 'border-blue-500 bg-blue-500 text-slate-950'
                           : 'border-slate-700'
                       }`}
                     >
-                      {selectedOption === idx ? (opt.isCorrect ? '✓' : '✗') : String.fromCharCode(65 + idx)}
+                      {String.fromCharCode(65 + idx)}
                     </div>
                     <span>{opt.text}</span>
                   </div>
@@ -253,9 +249,7 @@ export const WorkbenchMiniGame: React.FC<WorkbenchMiniGameProps> = ({ onComplete
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
-                      className={`mt-3 pt-3 border-t text-xs leading-relaxed ${
-                        opt.isCorrect ? 'border-emerald-500/20 text-emerald-400' : 'border-red-500/20 text-red-400'
-                      }`}
+                      className="mt-3 pt-3 border-t border-slate-800 text-xs leading-relaxed text-slate-300"
                     >
                       {opt.feedback}
                     </motion.div>
@@ -270,7 +264,7 @@ export const WorkbenchMiniGame: React.FC<WorkbenchMiniGameProps> = ({ onComplete
             <button
               disabled={selectedOption === null}
               onClick={handleNextStep}
-              className="px-6 py-2.5 bg-amber-600 hover:bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5"
+              className="px-6 py-2.5 bg-blue-650 hover:bg-blue-600 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5"
             >
               Confirmar & Avançar <RefreshCw className="w-3.5 h-3.5" />
             </button>
@@ -279,7 +273,7 @@ export const WorkbenchMiniGame: React.FC<WorkbenchMiniGameProps> = ({ onComplete
       ) : (
         /* COMPLETED STATE */
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6 text-center py-4">
-          <div className="inline-flex p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 mb-2">
+          <div className="inline-flex p-4 bg-blue-500/10 border border-blue-500/20 rounded-full text-blue-400 mb-2">
             <Sparkles className="w-10 h-10 animate-bounce" />
           </div>
 
@@ -288,25 +282,10 @@ export const WorkbenchMiniGame: React.FC<WorkbenchMiniGameProps> = ({ onComplete
             Você aprendeu as diretrizes cruciais de preservação do protetor auditivo, aumentando a durabilidade física e selamento higiênico.
           </p>
 
-          <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto bg-slate-900/60 border border-slate-800/80 p-4 rounded-xl font-mono text-sm">
-            <div>
-              <p className="text-slate-500 text-xs uppercase font-semibold">Pontos de Segurança</p>
-              <p className={`text-lg font-bold ${cumulativePoints >= 30 ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {cumulativePoints >= 0 ? `+${cumulativePoints}` : cumulativePoints}
-              </p>
-            </div>
-            <div>
-              <p className="text-slate-500 text-xs uppercase font-semibold">Integridade Física</p>
-              <p className={`text-lg font-bold ${cumulativeHealth >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                {cumulativeHealth >= 0 ? `+${cumulativeHealth}%` : `${cumulativeHealth}%`}
-              </p>
-            </div>
-          </div>
-
           <div className="pt-6 border-t border-slate-800/60">
             <button
               onClick={handleFinish}
-              className="px-8 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl transition-all flex items-center gap-2 mx-auto shadow-lg shadow-emerald-900/20 cursor-pointer"
+              className="px-8 py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl transition-all flex items-center gap-2 mx-auto shadow-lg shadow-blue-900/20 cursor-pointer"
             >
               <Archive className="w-4 h-4" /> Guardar EPI e Ir para Teste de Audiometria
             </button>

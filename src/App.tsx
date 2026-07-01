@@ -7,7 +7,7 @@ import { DialogueBox } from './components/DialogueBox';
 import { WorkbenchMiniGame } from './components/WorkbenchMiniGame';
 import { audioEngine } from './audio';
 import { motion, AnimatePresence } from 'motion/react';
-import { Shield, Sparkles, AlertOctagon, Heart, Trophy, RefreshCw, Volume2, VolumeX, BookOpen, AlertTriangle, UserCheck } from 'lucide-react';
+import { Shield, Sparkles, AlertOctagon, Heart, Trophy, RefreshCw, Volume2, VolumeX, BookOpen, AlertTriangle, UserCheck, Award, Printer } from 'lucide-react';
 
 export default function App() {
   const [gameState, setGameState] = useState<GameState>({
@@ -83,6 +83,7 @@ export default function App() {
   // State flags for unlocking doors
   const [hasTalkedToSupervisor, setHasTalkedToSupervisor] = useState(false);
   const [hasTalkedToMarcos, setHasTalkedToMarcos] = useState(false);
+  const [workerName, setWorkerName] = useState('');
 
   // Triggered by Canvas interactables
   const handleTriggerEvent = (eventId: string, details?: any) => {
@@ -178,15 +179,14 @@ export default function App() {
     }
 
     if (eventId === 'pipe_burst_success') {
-      // Quick Time Success
       setGameState(prev => ({
         ...prev,
         securityPoints: prev.securityPoints + 20
       }));
       setFeedbackModal({
-        title: '🔒 REFLEXOS EXCEPCIONAIS!',
+        title: 'Reflexos Rápidos!',
         type: 'success',
-        message: 'Você acoplou os muffs (ou cobriu as orelhas) instantaneamente ao ouvir o barulho das tubulações rachando! Isso evitou que um ruído agudo transiente de 110 decibéis causasse perda auditiva imediata. Agora caminhe para a direita e passe pela porta do Vestiário.',
+        message: 'Você protegeu seus ouvidos a tempo! Isso evitou que o ruído extremo de 110dB causasse danos imediatos. Siga para o Vestiário à direita.',
         points: 20,
         health: 0,
         onClose: () => {
@@ -197,7 +197,6 @@ export default function App() {
     }
 
     if (eventId === 'pipe_burst_fail') {
-      // Quick Time Failure
       setGameState(prev => {
         const nextHealth = Math.max(10, prev.hearingHealth - 30);
         return {
@@ -207,9 +206,9 @@ export default function App() {
         };
       });
       setFeedbackModal({
-        title: '💥 TIMPANO EXPOSTO!',
+        title: 'Exposição Perigosa!',
         type: 'danger',
-        message: 'O vapor de alta pressão explodiu com 110dB antes que você protegesse os ouvidos! A exposição repentina a ruídos de impacto sem atenuação causou micro-traumas acústicos. Agora caminhe para a direita e passe pela porta do Vestiário.',
+        message: 'O cano estourou com ruído extremo de 110dB antes que você protegesse os ouvidos. Esse impacto forte causou lesões à sua audição. Siga para o Vestiário à direita.',
         points: -15,
         health: -30,
         onClose: () => {
@@ -231,11 +230,11 @@ export default function App() {
       if (id === 'supervisor_npc' && gameState.currentLevel === 3) {
         setCurrentDialogue({
           speaker: 'supervisor',
-          text: `📢 *BZZZZ... CLANG...* (O compressor ao lado ruge a 98 decibéis). Carlos grita algo que soa totalmente abafado: "RE...REGULE A VÁLVULA... NÃO, ESPERE, PRECISAMOS..." O que você faz para entender o comando?`,
+          text: `📢 (O compressor ao lado faz muito barulho - 98 dB). Carlos grita para você, mas o som está abafado. O que você faz para entender o que ele diz?`,
           avatar: 'supervisor',
           choices: [
             {
-              text: 'Levantar levemente uma das conchas do abafador para ouvir melhor o Supervisor por um segundo.',
+              text: 'Levantar de leve uma das conchas do abafador de ouvidos para escutar melhor.',
               pointsEffect: -20,
               healthEffect: -25,
               onSelect: () => {
@@ -246,9 +245,9 @@ export default function App() {
                 }));
                 setCurrentDialogue(null);
                 setFeedbackModal({
-                  title: '🛑 PROCEDIMENTO PROIBIDO!',
+                  title: 'Ação Incorreta!',
                   type: 'danger',
-                  message: 'FALHA GRAVE: Jamais remova o protetor auditivo, mesmo que parcialmente ou por breves segundos, em áreas ruidosas! O ruído industrial acumulado invade instantaneamente o conduto auditivo. Além disso, você entendeu mal a ordem abafada, girou a válvula errada e quebrou o medidor!',
+                  message: 'FALHA: Nunca retire o protetor auricular em ambientes ruidosos! Mesmo por poucos segundos, o ruído alto invade o ouvido e causa danos imediatos.',
                   points: -20,
                   health: -25,
                   onClose: () => {
@@ -259,7 +258,7 @@ export default function App() {
               }
             },
             {
-              text: 'Fazer um sinal visual de "Não estou ouvindo", apontar para fora da zona vermelha ruidosa e caminhar com ele até o refeitório/corredor.',
+              text: 'Fazer um sinal de que não está ouvindo, apontar para fora da área ruidosa e ir conversar em um local silencioso.',
               pointsEffect: 20,
               healthEffect: 0,
               onSelect: () => {
@@ -269,9 +268,9 @@ export default function App() {
                 }));
                 setCurrentDialogue(null);
                 setFeedbackModal({
-                  title: '✓ DECISÃO SEGURA E INTELIGENTE!',
+                  title: 'Ação Correta!',
                   type: 'success',
-                  message: 'Excelente! Comunicar-se em áreas de ruído removendo o EPI é uma das maiores causas de perda auditiva induzida por ruído (PAIR). Levar o diálogo para uma zona de trânsito silenciosa garantiu sua audição e evitou erros operacionais.',
+                  message: 'EXCELENTE: Retirar o EPI no barulho para conversar é um erro comum que causa perda auditiva. Conversar em um local silencioso é a melhor escolha!',
                   points: 20,
                   health: 0,
                   onClose: () => {
@@ -289,11 +288,11 @@ export default function App() {
       if (id === 'cafeteria_table' && gameState.currentLevel === 4) {
         setCurrentDialogue({
           speaker: 'system',
-          text: 'Você se senta no refeitório para almoçar. Onde você vai colocar seu protetor auditivo (EPI) durante a refeição?',
+          text: 'Você se senta no refeitório para o almoço. Onde você vai colocar seu protetor auditivo (EPI) enquanto come?',
           avatar: 'system',
           choices: [
             {
-              text: 'Deixar apoiado solto sobre a mesa do refeitório ao lado do prato.',
+              text: 'Deixar solto sobre a mesa do refeitório ao lado do prato.',
               pointsEffect: -15,
               healthEffect: 0,
               onSelect: () => {
@@ -305,9 +304,9 @@ export default function App() {
                 }));
                 setCurrentDialogue(null);
                 setFeedbackModal({
-                  title: '🦊 SEU EQUIPAMENTO SUMIU!',
+                  title: 'Equipamento Sumiu!',
                   type: 'warning',
-                  message: 'Você deixou o abafador na mesa suja. O colega Marcos passou, achou que estava abandonado e pegou para ele! Além do risco de contaminação por gordura e restos de comida nas almofadas, agora você está sem EPI! Fale com Amanda (Técnica de SST) perto da porta de saída para solicitar uma reposição antes de retornar ao chão de fábrica.',
+                  message: 'Você deixou o abafador na mesa comum. O colega Marcos achou que estava abandonado e levou embora! Além de sujar o EPI, agora você está sem proteção. Fale com Amanda perto da porta para pegar uma reposição.',
                   points: -15,
                   health: 0,
                   onClose: () => {
@@ -317,7 +316,7 @@ export default function App() {
               }
             },
             {
-              text: 'Guardar o EPI limpo dentro do estojo de proteção individual ou no bolso interno fechado do seu uniforme.',
+              text: 'Guardar o protetor limpo dentro do estojo ou no bolso fechado do seu uniforme.',
               pointsEffect: 20,
               healthEffect: 0,
               onSelect: () => {
@@ -327,9 +326,9 @@ export default function App() {
                 }));
                 setCurrentDialogue(null);
                 setFeedbackModal({
-                  title: '✓ HIGIENE E ORGANIZAÇÃO PERFEITAS!',
+                  title: 'Higiene Correta!',
                   type: 'success',
-                  message: 'Excelente! Guardar o equipamento no estojo próprio ou bolso limpo protege contra bactérias, graxas suspensas e impede perdas ou furtos involuntários de outros colegas de fábrica.',
+                  message: 'EXCELENTE: Guardar o protetor no estojo próprio ou bolso limpo evita contaminação, sujeira e impede perdas ou confusões.',
                   points: 20,
                   health: 0,
                   onClose: () => {
@@ -348,37 +347,11 @@ export default function App() {
         if (gameState.equippedEpi === null) {
           setCurrentDialogue({
             speaker: 'supervisor',
-            text: 'Olá! Notei que você está prestes a voltar para o chão de fábrica sem nenhuma proteção auricular. O que aconteceu com o seu EPI?',
+            text: 'Olá! Notei que você está voltando para a fábrica sem seu protetor de ouvidos. O que aconteceu com o seu EPI?',
             avatar: 'supervisor',
             choices: [
               {
-                text: 'Eu deixei o abafador solto na mesa do refeitório e quando vi ele tinha sumido...',
-                pointsEffect: -10,
-                healthEffect: 0,
-                onSelect: () => {
-                  setGameState(prev => ({
-                    ...prev,
-                    equippedEpi: 'plug', // Give them a silicone plug as replacement
-                    isEpiProperlyFitted: true,
-                    isEpiDamaged: false,
-                    securityPoints: Math.max(0, prev.securityPoints - 10)
-                  }));
-                  setCurrentDialogue(null);
-                  setFeedbackModal({
-                    title: '⚠️ REPRIMENDA DA SEGURANÇA (SST)',
-                    type: 'warning',
-                    message: 'A Técnica Amanda explica: "Deixar o EPI solto sobre mesas é um erro de higiene e zelo. Além do risco de perda, há risco grave de contaminação por sujeira e graxa. Mas não podemos deixar você trabalhar sem proteção. Pegue este Protetor Tipo Plug de silicone e coloque-o puxando a orelha para cima e para trás!"',
-                    points: -10,
-                    health: 0,
-                    onClose: () => {
-                      setFeedbackModal(null);
-                      triggerLevel5Intro();
-                    }
-                  });
-                }
-              },
-              {
-                text: 'Ah, eu esqueci onde guardei... Posso pegar outro?',
+                text: 'Deixei o abafador solto na mesa do refeitório e ele sumiu.',
                 pointsEffect: -10,
                 healthEffect: 0,
                 onSelect: () => {
@@ -391,9 +364,35 @@ export default function App() {
                   }));
                   setCurrentDialogue(null);
                   setFeedbackModal({
-                    title: '⚠️ REGISTRO DE EXTRAVIO',
+                    title: 'Atenção com o Equipamento!',
                     type: 'warning',
-                    message: '"Perder equipamentos de proteção gera desperdício e mostra falta de zelo. Registrei o extravio no sistema. Use este Protetor Tipo Plug de reposição e guarde-o sempre no estojo!"',
+                    message: 'Amanda diz: "Deixar o EPI solto em mesas é descuido. Registrei no sistema. Use este protetor tipo plug de silicone e coloque-o de forma correta, puxando a orelha para cima e para trás!"',
+                    points: -10,
+                    health: 0,
+                    onClose: () => {
+                      setFeedbackModal(null);
+                      triggerLevel5Intro();
+                    }
+                  });
+                }
+              },
+              {
+                text: 'Esqueci onde guardei o protetor... Posso pegar outro?',
+                pointsEffect: -10,
+                healthEffect: 0,
+                onSelect: () => {
+                  setGameState(prev => ({
+                    ...prev,
+                    equippedEpi: 'plug',
+                    isEpiProperlyFitted: true,
+                    isEpiDamaged: false,
+                    securityPoints: Math.max(0, prev.securityPoints - 10)
+                  }));
+                  setCurrentDialogue(null);
+                  setFeedbackModal({
+                    title: 'Equipamento Perdido!',
+                    type: 'warning',
+                    message: 'Amanda diz: "Perder o protetor gera desperdício. Tome mais cuidado. Pegue este protetor tipo plug de reposição e guarde-o sempre no estojo!"',
                     points: -10,
                     health: 0,
                     onClose: () => {
@@ -408,7 +407,7 @@ export default function App() {
         } else {
           setCurrentDialogue({
             speaker: 'supervisor',
-            text: 'Olá! Vejo que você guardou seu EPI de conchas muito bem no estojo. Parabéns pelo zelo e higiene! Pode voltar ao trabalho quando estiver pronto.',
+            text: 'Olá! Vejo que guardou seu protetor no estojo. Muito bem! Pode voltar ao trabalho quando estiver pronto.',
             avatar: 'supervisor',
             choices: [{ text: 'Obrigado!', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
           });
@@ -419,11 +418,11 @@ export default function App() {
       if (id === 'saboteur_npc' && gameState.currentLevel === 5) {
         setCurrentDialogue({
           speaker: 'saboteur',
-          text: `E aí, parceiro! Percebi que as almofadas do seu protetor de ouvido estão impregnadas de graxa preta de usinagem. Cara, faz o seguinte: joga um jato de solvente ou querosene nelas, ou passa álcool de limpeza forte. Remove tudo num segundo! Fica novinho em folha, eu faço direto.`,
+          text: `E aí! Notei que o seu abafador está sujo de graxa de máquina. Faz o seguinte: passa querosene ou álcool forte nele, limpa na hora! Fica novinho, eu faço direto.`,
           avatar: 'saboteur',
           choices: [
             {
-              text: 'Seguir o conselho e aceitar o solvente/álcool para limpar as almofadas de vinil.',
+              text: 'Seguir o conselho dele e usar querosene ou álcool para limpar as almofadas.',
               pointsEffect: -15,
               healthEffect: -15,
               onSelect: () => {
@@ -431,13 +430,13 @@ export default function App() {
                   ...prev,
                   securityPoints: Math.max(0, prev.securityPoints - 15),
                   hearingHealth: Math.max(10, prev.hearingHealth - 15),
-                  isEpiDamaged: true // Damaged polymers!
+                  isEpiDamaged: true
                 }));
                 setCurrentDialogue(null);
                 setFeedbackModal({
-                  title: '☣️ ATAQUE QUÍMICO AO EPI!',
+                  title: 'Dano Químico ao EPI!',
                   type: 'danger',
-                  message: 'FALHA: Solventes orgânicos fortes (álcool puro, querosene, tíner) atacam quimicamente os polímeros das almofadas macias de vinil. Elas ressecam, racham e perdem toda a flexibilidade. Na próxima vez que colocar, elas machucarão suas orelhas e permitirão a entrada de ruídos perigosos pelas frestas ressecadas!',
+                  message: 'FALHA: Solventes fortes (como álcool ou querosene) ressecam e racham as almofadas do abafador de ouvidos. Na próxima vez que usar, elas machucarão suas orelhas e deixarão o barulho passar!',
                   points: -15,
                   health: -15,
                   onClose: () => {
@@ -448,7 +447,7 @@ export default function App() {
               }
             },
             {
-              text: 'Recusar o solvente. Explicar que a limpeza deve ser realizada apenas com pano úmido, água morna e sabão neutro para não danificar o plástico das almofadas.',
+              text: 'Recusar o solvente. Explicar que a limpeza deve ser feita apenas com pano úmido, água morna e sabão neutro.',
               pointsEffect: 20,
               healthEffect: 0,
               onSelect: () => {
@@ -458,9 +457,9 @@ export default function App() {
                 }));
                 setCurrentDialogue(null);
                 setFeedbackModal({
-                  title: '✓ INTEGRIDADE QUÍMICA PRESERVADA!',
+                  title: 'Escolha Correta!',
                   type: 'success',
-                  message: 'Parabéns pela resposta! O sabão neutro e a água morna higienizam com segurança sem dissolver ou enrijecer o material sintético das conchas e almofadas de vedação.',
+                  message: 'EXCELENTE: Água morna e sabão neutro limpam com segurança sem estragar o material das almofadas de vedação.',
                   points: 20,
                   health: 0,
                   onClose: () => {
@@ -486,18 +485,18 @@ export default function App() {
     setHasTalkedToSupervisor(true);
     setCurrentDialogue({
       speaker: 'system',
-      text: 'Muito bem! Você conversou com o supervisor Carlos. Agora caminhe para a direita e passe pela porta amarela para entrar no Refeitório.',
+      text: 'Você conversou com o supervisor Carlos. Agora caminhe para a direita e passe pela porta amarela para entrar no Refeitório.',
       avatar: 'system',
-      choices: [{ text: 'Entendido', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
+      choices: [{ text: 'Seguir', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
     });
   };
 
   const triggerLevel5Intro = () => {
     setCurrentDialogue({
       speaker: 'system',
-      text: 'Você concluiu sua refeição. Agora caminhe para a direita e passe pela porta amarela para voltar ao Chão de Fábrica no Setor de Manutenção Mecânica.',
+      text: 'Você terminou de almoçar. Agora passe pela porta amarela para voltar ao Chão de Fábrica.',
       avatar: 'system',
-      choices: [{ text: 'Voltar ao trabalho', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
+      choices: [{ text: 'Voltar', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
     });
   };
 
@@ -506,18 +505,18 @@ export default function App() {
     setHasTalkedToMarcos(true);
     setCurrentDialogue({
       speaker: 'system',
-      text: 'Muito bem! Você conversou com o Marcos. Agora caminhe para a direita e passe pela porta amarela para ir à Área de Tubulações.',
+      text: 'Você conversou com o Marcos. Agora passe pela porta amarela para ir à Área de Tubulações.',
       avatar: 'system',
-      choices: [{ text: 'Seguir em frente', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
+      choices: [{ text: 'Seguir', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
     });
   };
 
   const triggerLevel7Intro = () => {
     setCurrentDialogue({
       speaker: 'system',
-      text: 'Excelente! Seu expediente de produção terminou sem acidentes críticos. Vá até o Vestiário (sala inferior direita) e aproxime-se da Bancada de Higienização brilhante para fazer a correta manutenção e guarda do seu EPI antes de ir para casa.',
+      text: 'Expediente encerrado! Vá para o Vestiário (sala abaixo à direita) e aproxime-se da Bancada para guardar seu EPI.',
       avatar: 'system',
-      choices: [{ text: 'Ir para a Bancada de Higienização', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
+      choices: [{ text: 'Ir', pointsEffect: 0, healthEffect: 0, onSelect: () => setCurrentDialogue(null) }]
     });
   };
 
@@ -547,7 +546,7 @@ export default function App() {
     setActiveScreen('gameplay');
 
     setFeedbackModal({
-      title: result.pointsGained > 0 ? '✓ EQUIPADO COM SUCESSO!' : '⚠️ EQUIPADO COM FALHAS!',
+      title: result.pointsGained > 0 ? 'Equipado!' : 'Equipado com Falhas!',
       type: result.pointsGained > 0 ? 'success' : 'danger',
       message: result.feedback,
       points: result.pointsGained,
@@ -556,11 +555,11 @@ export default function App() {
         setFeedbackModal(null);
         setCurrentDialogue({
           speaker: 'system',
-          text: 'Você concluiu a bancada de EPIs. Caminhe para a direita e passe pela porta amarela para entrar no Chão de Fábrica!',
+          text: 'Você concluiu a bancada de EPIs. Caminhe para a direita e passe pela porta amarela para entrar no Chão de Fábrica.',
           avatar: 'system',
           choices: [
             {
-              text: 'Entendido',
+              text: 'Seguir',
               pointsEffect: 0,
               healthEffect: 0,
               onSelect: () => {
@@ -574,24 +573,23 @@ export default function App() {
   };
 
   const triggerLevel2FloorWelcome = () => {
-    // If they had selected Libus, remind them to "snap" it
     if (gameState.equippedEpi === 'libus') {
       setCurrentDialogue({
         speaker: 'system',
-        text: 'Você escolheu o Abafador Acoplado Libus. Atenção: no capacete, as hastes plásticas têm dois estágios: Aberto (afastado das orelhas) e Fechado (clicado sob pressão). Pressione [F] ou use o controle para travar as conchas sobre os ouvidos agora!',
+        text: 'Você escolheu o Abafador Acoplado ao capacete. No capacete, você precisa travar as conchas pressionando-as contra as orelhas. Pressione [F] ou toque no controle para travar as conchas agora!',
         avatar: 'system',
         choices: [
           {
-            text: 'Dar o "clique" físico e travar o abafador.',
+            text: 'Travar o abafador',
             pointsEffect: 10,
             healthEffect: 0,
             onSelect: () => {
               setGameState(p => ({ ...p, hasMuffSnapped: true, securityPoints: p.securityPoints + 10 }));
               setCurrentDialogue(null);
               setFeedbackModal({
-                title: '✓ CONCHAS TRAVADAS!',
+                title: 'Conchas Travadas!',
                 type: 'success',
-                message: 'FANTÁSTICO! Abafadores de capacete exigem pressão mecânica ativa para isolamento acústico correto. Agora sim você está 100% protegido. Caminhe para a direita e mude de sala para encontrar o Supervisor Carlos.',
+                message: 'Abafadores de capacete exigem pressão manual para vedação acústica correta. Agora você está protegido. Caminhe para a direita e mude de sala para encontrar o Supervisor Carlos.',
                 points: 10,
                 health: 0,
                 onClose: () => {
@@ -603,7 +601,6 @@ export default function App() {
         ]
       });
     } else {
-      // Normal floor welcome
       setCurrentDialogue({
         speaker: 'system',
         text: 'Cuidado com o ruído! Caminhe para a direita e pise na porta amarela para ir para o Setor de Compressores.',
@@ -650,216 +647,400 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans select-none relative overflow-hidden">
+    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-center items-center font-sans select-none relative overflow-hidden p-0 md:p-6 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950">
       
-      {/* Background radial atmosphere */}
-      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-blue-900/10 via-slate-950 to-slate-950 pointer-events-none" />
+      {/* Immersive Smartphone Bezel Container (Desktop simulated frame, full screen on mobile) */}
+      <div className="w-full h-screen md:h-[840px] md:max-h-[92vh] md:w-[420px] md:border-[12px] md:border-slate-800 md:rounded-[48px] md:shadow-2xl md:relative md:overflow-hidden md:bg-slate-950 flex flex-col md:ring-8 md:ring-slate-900 bg-slate-950" id="smartphone-wrapper">
+        
+        {/* Dynamic Island / Notch Bezel (Desktop Simulated Only) */}
+        <div className="hidden md:block absolute top-0 left-1/2 transform -translate-x-1/2 w-36 h-6 bg-slate-800 rounded-b-2xl z-50 pointer-events-none" id="simulated-bezel-island">
+          <div className="w-12 h-1 bg-black rounded-full mx-auto mt-1" />
+        </div>
 
-      {/* HEADER NAV */}
-      <header className="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md z-30 sticky top-0 px-3 py-2.5 md:px-4 md:py-3.5 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <div className="bg-blue-600 p-1.5 md:p-2 rounded-lg font-black text-[10px] md:text-xs text-white tracking-widest flex items-center gap-1 shadow-lg shadow-blue-900/30">
-            <Shield className="w-3.5 h-3.5 md:w-4 md:h-4 animate-pulse" /> EPI PRO
+        {/* Dynamic Simulated Mobile Status Bar (Top of Mobile Screen) */}
+        <div className="h-12 shrink-0 bg-slate-950/90 border-b border-slate-900 px-4 pt-2 md:pt-4 flex justify-between items-center text-[10px] font-mono text-slate-400 z-40 relative select-none" id="simulated-status-bar">
+          <div className="flex items-center gap-1 font-bold">
+            <Shield className="w-3.5 h-3.5 text-blue-500 animate-pulse" />
+            <span className="text-white uppercase tracking-wider font-sans font-black">EPI PRO</span>
           </div>
-          <div>
-            <h1 className="text-xs md:text-sm font-black tracking-tight text-white uppercase font-sans">EPI Protetor Auditivo RPG</h1>
-            <p className="text-[8px] md:text-[10px] text-slate-400 font-semibold font-mono tracking-wider">Treinamento NR 15 / NR 6 — Segurança do Trabalho</p>
+          
+          {/* Active Level Title indicator */}
+          <div className="font-bold text-slate-300 text-[9px] uppercase tracking-wider">
+            {activeScreen === 'gameplay' ? `ÁREA ${gameState.currentLevel}` : 'Treinamento'}
+          </div>
+
+          {/* Right Controls (Mute / Restart Shortcuts) */}
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={gameState.isMuted ? unmuteAudio : toggleMute}
+              className="p-1 hover:text-white transition-colors cursor-pointer"
+              title={gameState.isMuted ? "Ativar Áudio" : "Mutar Áudio"}
+            >
+              {gameState.isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-500" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
+            </button>
+            <button
+              onClick={handleRestart}
+              className="p-1 hover:text-white transition-colors cursor-pointer text-slate-400"
+              title="Reiniciar"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
-        {/* Audio buttons */}
-        <div className="flex items-center gap-1.5">
-          {gameState.isMuted ? (
-            <button
-              onClick={unmuteAudio}
-              className="px-2 md:px-3 py-1 md:py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 rounded-lg text-[10px] md:text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
-            >
-              <VolumeX className="w-3 h-3 md:w-3.5 md:h-3.5" /> Ativar Som
-            </button>
-          ) : (
-            <button
-              onClick={toggleMute}
-              className="px-2 md:px-3 py-1 md:py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 rounded-lg text-[10px] md:text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
-            >
-              <Volume2 className="w-3 h-3 md:w-3.5 md:h-3.5" /> Mutar
-            </button>
+        {/* Main Immersive Area inside simulated mobile */}
+        <div className="flex-1 overflow-y-auto flex flex-col relative bg-slate-950 min-h-0" id="simulated-viewport-body">
+          
+          {/* SCREEN 1: SHIFT SELECTION */}
+          {activeScreen === 'shift_selection' && (
+            <div className="flex-1 overflow-y-auto" id="screen-shift-selector">
+              <ShiftSelector onSelectShift={handleSelectShift} />
+            </div>
           )}
 
-          <button
-            onClick={handleRestart}
-            className="p-1 md:p-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-lg border border-slate-800 transition-all cursor-pointer"
-            title="Reiniciar Simulação"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </header>
+          {/* SCREEN 2: GAMEPLAY (2D MAP WITH CONTROLLER DECK) */}
+          {activeScreen === 'gameplay' && (
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden" id="screen-gameplay">
+              
+              {/* Game Viewport Container (Render 16:9 Canvas + Gamepad Inside) */}
+              <div className="w-full shrink-0">
+                <GameCanvas
+                  gameState={gameState}
+                  onTriggerEvent={handleTriggerEvent}
+                  updatePositionInfo={(zone, db) => {
+                    setCurrentZone(zone);
+                    setAmbientDb(db);
+                  }}
+                />
+              </div>
 
-      {/* CORE SCREENS */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-2 py-3 md:px-4 md:py-8 flex flex-col justify-center items-center z-20">
-        
-        {/* SCREEN 1: SHIFT SELECTION */}
-        {activeScreen === 'shift_selection' && (
-          <ShiftSelector onSelectShift={handleSelectShift} />
-        )}
+              {/* Status Bar: Hearing Health Heart & Points */}
+              <div className="bg-slate-900/95 border-b border-slate-800/80 px-4 py-2 shrink-0 flex justify-between items-center z-20" id="gameplay-stats-bar">
+                {/* Hearing Health progress bar */}
+                <div className="flex items-center gap-2">
+                  <Heart className={`w-4 h-4 shrink-0 ${gameState.hearingHealth > 50 ? 'text-rose-500 fill-rose-500' : 'text-red-500 animate-bounce'}`} />
+                  <div className="w-20 bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                    <div
+                      className={`h-full transition-all duration-300 ${gameState.hearingHealth > 70 ? 'bg-emerald-500' : gameState.hearingHealth > 40 ? 'bg-amber-500' : 'bg-red-500'}`}
+                      style={{ width: `${gameState.hearingHealth}%` }}
+                    />
+                  </div>
+                  <span className="text-[10px] font-black font-mono text-slate-300">{gameState.hearingHealth}%</span>
+                </div>
 
-        {/* SCREEN 2: GAMEPLAY (2D MAP OVERLAY) */}
-        {activeScreen === 'gameplay' && (
-          <div className="w-full space-y-6 flex flex-col items-center">
-            
-            {/* Realtime Canvas visualizer */}
-            <GameCanvas
-              gameState={gameState}
-              onTriggerEvent={handleTriggerEvent}
-              updatePositionInfo={(zone, db) => {
-                setCurrentZone(zone);
-                setAmbientDb(db);
-              }}
-            />
+                {/* Security Score */}
+                <div className="flex items-center gap-1 bg-slate-950/70 px-2 py-0.5 rounded-full border border-slate-800/60 text-[9px] font-mono">
+                  <Trophy className="w-3 h-3 text-amber-500" />
+                  <span className="font-bold text-amber-400">{gameState.securityPoints} PTS</span>
+                </div>
+              </div>
 
-            {/* RPG Dialog Box overlay */}
-            <AnimatePresence>
-              {currentDialogue && (
-                <div className="w-full max-w-3xl">
-                  <DialogueBox
-                    node={currentDialogue}
-                    onSelectChoice={(idx) => {
-                      if (currentDialogue.choices && currentDialogue.choices[idx].onSelect) {
-                        currentDialogue.choices[idx].onSelect?.();
+              {/* Middle Interactive Zone (Dialogue, or real-time analyzer/inventory when not talking) */}
+              <div className="flex-1 min-h-0 overflow-y-auto bg-slate-950 p-3.5 flex flex-col justify-center relative border-b border-slate-900" id="gameplay-dialog-deck">
+                <AnimatePresence mode="wait">
+                  {currentDialogue ? (
+                    <motion.div
+                      key="dialogue"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      className="w-full h-full flex flex-col justify-center"
+                    >
+                      <DialogueBox
+                        node={currentDialogue}
+                        onSelectChoice={(idx) => {
+                          if (currentDialogue.choices && currentDialogue.choices[idx].onSelect) {
+                            currentDialogue.choices[idx].onSelect?.();
+                          }
+                        }}
+                      />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="dashboard"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="w-full h-full flex flex-col justify-between py-1 space-y-2.5 text-xs select-none"
+                    >
+                      {/* Active Sector Decibel Meter */}
+                      <div className="bg-slate-900/60 border border-slate-800/60 rounded-xl p-3 flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <p className="text-[8px] text-slate-500 uppercase tracking-wider font-bold">Setor Atual</p>
+                          <p className="font-black text-slate-100 uppercase text-[10px] truncate max-w-[170px]">{currentZone}</p>
+                        </div>
+                        
+                        <div className="text-right flex items-center gap-2">
+                          <div className="space-y-0.5">
+                            <p className="text-[8px] text-slate-500 uppercase tracking-wider font-bold text-right font-sans">Ruído</p>
+                            <p className={`font-black font-mono text-xs ${ambientDb >= 85 ? 'text-red-500' : 'text-emerald-400'}`}>
+                              {ambientDb} dB
+                            </p>
+                          </div>
+                          <div className={`w-2 h-2 rounded-full ${ambientDb >= 85 ? 'bg-red-500 animate-pulse' : 'bg-emerald-400'}`} />
+                        </div>
+                      </div>
+
+                      {/* Equiped EPI Detail */}
+                      <div className="bg-slate-900/40 border border-slate-900/60 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                          <p className="text-[8px] text-slate-500 uppercase tracking-wider font-bold mb-1">EPI Equipado</p>
+                          {gameState.equippedEpi ? (
+                            <div className="flex items-center gap-1 text-emerald-400 font-bold">
+                              <Shield className="w-3.5 h-3.5" />
+                              <span className="text-[10px] font-sans uppercase">
+                                {gameState.equippedEpi === 'plug' ? 'Silicone Tipo Plug' : 'Abafador Concha'}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-red-500 font-bold text-[10px] flex items-center gap-1 uppercase">
+                              <AlertOctagon className="w-3.5 h-3.5 animate-pulse" /> Desprotegido
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="text-right text-[10px]">
+                          <p className="text-[8px] text-slate-500 uppercase tracking-wider font-bold mb-1 font-sans">Vedação</p>
+                          {gameState.equippedEpi ? (
+                            gameState.isEpiProperlyFitted ? (
+                              <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-black text-[9px] font-sans">
+                                100% Vedado
+                              </span>
+                            ) : (
+                              <span className="bg-amber-500/10 border border-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-black text-[9px] font-sans animate-pulse">
+                                Com Frestas
+                              </span>
+                            )
+                          ) : (
+                            <span className="text-slate-600 font-bold font-sans">Nenhuma</span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Informative Guidance Tip */}
+                      <div className="bg-blue-950/25 border border-blue-900/40 text-blue-400 p-2.5 rounded-xl text-[9px] leading-relaxed flex items-start gap-1.5">
+                        <BookOpen className="w-3.5 h-3.5 shrink-0 mt-0.5 text-blue-400" />
+                        <div>
+                          <p className="font-extrabold uppercase text-[8px] tracking-wider">Diretriz de SST (NR 15):</p>
+                          <p className="text-slate-300">
+                            {ambientDb >= 85
+                              ? 'Exposição contínua sem EPI adequado a mais de 85dB causará perda auditiva permanente em suas células ciliadas!'
+                              : 'Excelente! Em salas sem ruído perigoso, aproveite para verificar o ajuste e manter a higienização.'}
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+            </div>
+          )}
+
+          {/* SCREEN 3: EPI INSPECTING BANCH (LEVEL 1) */}
+          {activeScreen === 'epi_inspecting' && gameState.shift && (
+            <div className="flex-1 overflow-y-auto p-4 flex flex-col justify-center" id="screen-epi-inspector">
+              <EpiInspector
+                shift={gameState.shift}
+                onFinishInspection={handleFinishInspection}
+              />
+            </div>
+          )}
+
+          {/* SCREEN 4: WORKBENCH DISASSEMBLY (LEVEL 7) */}
+          {activeScreen === 'workbench' && (
+            <div className="flex-1 overflow-y-auto p-4 flex flex-col justify-center" id="screen-workbench">
+              <WorkbenchMiniGame onComplete={handleCompleteWorkbench} />
+            </div>
+          )}
+
+          {/* SCREEN 5: ENDING / AUDIOMETRY TEST (LEVEL 8) */}
+          {activeScreen === 'ending' && (() => {
+            const maxPoints = 160;
+            const scorePercentage = Math.round((gameState.securityPoints / maxPoints) * 100);
+            const isCertificateRange = scorePercentage >= 80 && scorePercentage <= 90;
+
+            return (
+              <div className="flex-1 overflow-y-auto p-4 flex flex-col justify-center" id="screen-ending">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="w-full bg-slate-900/80 border border-slate-800 rounded-3xl p-5 text-center space-y-5 font-sans relative shadow-xl"
+                >
+                  <style>{`
+                    @media print {
+                      body * {
+                        visibility: hidden;
                       }
-                    }}
-                  />
-                </div>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
+                      #printable-certificate, #printable-certificate * {
+                        visibility: visible;
+                      }
+                      #printable-certificate {
+                        position: absolute;
+                        left: 0;
+                        top: 0;
+                        width: 100%;
+                        max-width: 100%;
+                        border: 10px double #d97706 !important;
+                        padding: 2rem !important;
+                        margin: 0 !important;
+                        box-shadow: none !important;
+                        background: white !important;
+                        color: black !important;
+                      }
+                    }
+                  `}</style>
 
-        {/* SCREEN 3: EPI INSPECTING BANCH (LEVEL 1) */}
-        {activeScreen === 'epi_inspecting' && gameState.shift && (
-          <EpiInspector
-            shift={gameState.shift}
-            onFinishInspection={handleFinishInspection}
-          />
-        )}
+                  {isCertificateRange ? (
+                    <div className="space-y-4">
+                      <div className="inline-flex p-3 bg-amber-500/10 border border-amber-500/20 rounded-full text-amber-400">
+                        <Award className="w-12 h-12 animate-pulse" />
+                      </div>
+                      <h2 className="text-xl font-black text-white tracking-tight uppercase leading-tight">VOCÊ CONQUISTOU SEU CERTIFICADO!</h2>
+                      <p className="text-xs text-slate-300 max-w-sm mx-auto leading-relaxed">
+                        Sua pontuação final de SST ficou entre 80% e 90% (obteve exatamente <strong>{scorePercentage}%</strong>), atestando a tomada de decisões corretas com discernimento. Digite seu nome completo para gerar o certificado:
+                      </p>
 
-        {/* SCREEN 4: WORKBENCH DISASSEMBLY (LEVEL 7) */}
-        {activeScreen === 'workbench' && (
-          <WorkbenchMiniGame onComplete={handleCompleteWorkbench} />
-        )}
+                      <div className="max-w-xs mx-auto">
+                        <input
+                          type="text"
+                          value={workerName}
+                          onChange={(e) => setWorkerName(e.target.value)}
+                          placeholder="Nome Completo do Funcionário"
+                          className="w-full px-3 py-2 bg-slate-950 border border-slate-800 text-white rounded-xl focus:outline-none focus:ring-1 focus:ring-amber-500 text-center font-bold text-xs"
+                        />
+                      </div>
 
-        {/* SCREEN 5: ENDING / AUDIOMETRY TEST (LEVEL 8) */}
-        {activeScreen === 'ending' && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-2xl bg-slate-950/95 border-2 border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl text-center space-y-6 font-sans"
-          >
-            {gameState.hearingHealth >= 50 ? (
-              <div className="space-y-4">
-                <div className="inline-flex p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400">
-                  <Trophy className="w-14 h-14 animate-bounce" />
-                </div>
-                <h2 className="text-3xl font-black text-white tracking-tight uppercase">OPERÁRIO PADRÃO DO ANO!</h2>
-                <p className="text-md text-emerald-400 font-bold font-mono">Audição Perfeita Preservada - Integridade de {gameState.hearingHealth}%</p>
-                
-                <div className="bg-slate-900/60 p-5 rounded-xl border border-slate-800 text-left text-xs leading-relaxed text-slate-300 space-y-3">
-                  <p className="font-bold text-slate-200 text-sm flex items-center gap-1.5"><BookOpen className="w-4 h-4 text-emerald-400" /> Relatório de Excelência Ocupacional:</p>
-                  <p>✓ <strong>Preservação Anatômica:</strong> Você evitou a PAIR (Perda Auditiva Induzida por Ruído) ao utilizar o equipamento de atenuação correto para ruídos de compressores.</p>
-                  <p>✓ <strong>Uso Contínuo (NR 15):</strong> Não retirou o equipamento durante a conversa na zona ruidosa, impedindo danos cumulativos imediatos.</p>
-                  <p>✓ <strong>Preservação do EPI (NR 6):</strong> Higienizou as almofadas apenas com sabão neutro e secou na sombra, estendendo a eficácia de atenuação das conchas acústicas.</p>
-                </div>
+                      {/* Printable Certificate Template */}
+                      <div id="printable-certificate" className="bg-white text-slate-900 border-[6px] border-double border-amber-600 p-4 rounded-xl shadow-2xl space-y-4 max-w-xs mx-auto relative overflow-hidden text-center">
+                        <div className="absolute inset-1 border border-slate-200 pointer-events-none"></div>
+                        <div className="space-y-1 relative z-10">
+                          <span className="text-[7px] font-mono tracking-widest text-slate-500 uppercase block font-bold">SEGURANÇA DO TRABALHO (SST)</span>
+                          <h3 className="text-base font-serif font-black tracking-tight text-amber-800">CERTIFICADO DE CONCORDAÇÃO</h3>
+                          <p className="text-[8px] text-slate-500 font-bold uppercase font-sans">Treinamento de Proteção Auditiva</p>
+                        </div>
+
+                        <div className="space-y-2 py-1 relative z-10">
+                          <p className="text-[9px] text-slate-600 font-medium">Colaborador Concluinte:</p>
+                          <p className="text-sm font-bold font-serif underline decoration-amber-500 text-slate-800 truncate">
+                            {workerName || 'Nome do Operador'}
+                          </p>
+                          <p className="text-[8px] text-slate-500 leading-relaxed px-2">
+                            Concluiu os módulos práticos sobre atenuação de ruídos (NR 15), vedação profunda de plugues, higienização (NR 6) e limites de tolerância com aproveitamento de <strong>{scorePercentage}%</strong>.
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-2 text-[7px] text-slate-400 font-mono relative z-10">
+                          <div className="text-left font-sans">
+                            <p className="font-bold text-slate-500">DATA:</p>
+                            <p>{new Date().toLocaleDateString('pt-BR')}</p>
+                          </div>
+                          <div className="text-right border-t border-slate-200 pt-0.5 font-sans">
+                            <p className="font-bold text-slate-500">ASSINATURA SST:</p>
+                            <p>Planta Metalúrgica</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-1 flex justify-center">
+                        <button
+                          onClick={() => window.print()}
+                          className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow"
+                        >
+                          <Printer className="w-3.5 h-3.5" /> Imprimir Certificado (PDF)
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {gameState.hearingHealth >= 50 ? (
+                        <div className="space-y-3">
+                          <div className="inline-flex p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400">
+                            <Trophy className="w-12 h-12" />
+                          </div>
+                          <h2 className="text-xl font-black text-white tracking-tight uppercase leading-tight">AUDIÇÃO PROTEGIDA!</h2>
+                          <p className="text-xs text-emerald-400 font-bold font-mono">Preservação Auditiva de {gameState.hearingHealth}%</p>
+                          
+                          <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-left text-[10px] leading-relaxed text-slate-300 space-y-2">
+                            <p className="font-bold text-slate-200 text-[11px] flex items-center gap-1"><BookOpen className="w-3.5 h-3.5 text-emerald-400" /> Relatório Ocupacional:</p>
+                            <p>✓ <strong>Preservação Ocupacional:</strong> Você evitou a fadiga acústica irreversível no conduto.</p>
+                            <p>✓ <strong>Uso Contínuo (NR 15):</strong> Manteve o EPI acoplado durantes as atividades ruidosas.</p>
+                            <p>✓ <strong>Higienização (NR 6):</strong> Realizou desmontagem e limpeza correta sem agentes químicos danosos.</p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <div className="inline-flex p-3 bg-red-500/10 border border-red-500/20 rounded-full text-red-500">
+                            <AlertOctagon className="w-12 h-12" />
+                          </div>
+                          <h2 className="text-xl font-black text-red-500 tracking-tight uppercase leading-tight">LESÃO AUDITIVA DETECTADA (PAIR)</h2>
+                          <p className="text-xs text-red-400 font-bold font-mono">Preservação Auditiva em apenas {gameState.hearingHealth}%</p>
+                          
+                          <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 text-left text-[10px] leading-relaxed text-slate-300 space-y-2">
+                            <p className="font-bold text-red-400 text-[11px] flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> Erros Cometidos:</p>
+                            <p>✗ <strong>Falta de Vedação:</strong> Inserir o protetor sem puxar a orelha para alinhar o canal auditivo.</p>
+                            <p>✗ <strong>Retirar EPI no Barulho:</strong> Retirar as conchas para conversar próximo a máquinas pesadas.</p>
+                            <p>✗ <strong>Ataque Químico ao EPI:</strong> Limpar as almofadas com álcool ou solventes enrijeceu o material acústico.</p>
+                          </div>
+                        </div>
+                      )}
+
+                      <p className="text-[10px] text-slate-400 leading-normal">
+                        Seu aproveitamento: <strong>{scorePercentage}%</strong>. Acerte as melhores escolhas de SST para atingir a faixa ideal de <strong>80% a 90%</strong> para obter o seu certificado!
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="pt-2 flex justify-center">
+                    <button
+                      onClick={handleRestart}
+                      className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-blue-900/10"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" /> Jogar Novamente
+                    </button>
+                  </div>
+                </motion.div>
               </div>
-            ) : (
-              <div className="space-y-4 animate-pulse">
-                <div className="inline-flex p-4 bg-red-500/10 border border-red-500/20 rounded-full text-red-500">
-                  <AlertOctagon className="w-14 h-14" />
-                </div>
-                <h2 className="text-3xl font-black text-rose-500 tracking-tight uppercase">DIAGÓSTICO: CASO DE PAIR DETECTADO</h2>
-                <p className="text-md text-red-400 font-bold font-mono">Zumbido de Alta Frequência Constante ("Piiiii")</p>
-                <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                  As máquinas foram desligadas, mas você continua ouvindo um chiado agudo. Suas células auditivas ciliadas sofreram lesões irreversíveis por exposição contínua sem proteção acústica funcional.
-                </p>
+            );
+          })()}
 
-                <div className="bg-slate-900/60 p-5 rounded-xl border border-slate-800 text-left text-xs leading-relaxed text-slate-300 space-y-3">
-                  <p className="font-bold text-rose-400 text-sm flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" /> Erros Críticos Cometidos:</p>
-                  <p>✗ <strong>Falta de Vedação:</strong> Entrar no chão de fábrica sem o EPI corretamente vedado/ajustado ou com almofadas rasgadas anula o isolamento físico acústico.</p>
-                  <p>✗ <strong>Remover o EPI no Ruído:</strong> Retirar o abafador para escutar comandos reduziu sua proteção a zero naqueles instantes de 98dB.</p>
-                  <p>✗ <strong>Danos por Solventes:</strong> Limpar o abafador com produtos químicos de solvente ressecou as almofadas de vinil, criando frestas acústicas irreversíveis.</p>
-                </div>
-              </div>
-            )}
+        </div>
 
-            <div className="grid grid-cols-2 gap-4 max-w-md mx-auto bg-slate-900/60 border border-slate-800/80 p-5 rounded-xl font-mono">
-              <div>
-                <p className="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Pontuação Total</p>
-                <p className="text-2xl font-black text-amber-400">{gameState.securityPoints} PTS</p>
-              </div>
-              <div>
-                <p className="text-slate-500 text-[10px] uppercase font-bold tracking-wider">Status Ocupacional</p>
-                <p className={`text-sm font-bold ${gameState.hearingHealth >= 80 ? 'text-emerald-400' : gameState.hearingHealth >= 50 ? 'text-amber-400' : 'text-rose-500'}`}>
-                  {gameState.hearingHealth >= 80 ? 'Apto (Excelente)' : gameState.hearingHealth >= 50 ? 'Apto com Restrições' : 'Inapto (Afastamento Médico)'}
-                </p>
-              </div>
-            </div>
+        {/* Simulated iOS/Android Home Swipe Bar (Desktop Only smartphone bezel details) */}
+        <div className="hidden md:block h-6 bg-slate-950 shrink-0 relative pointer-events-none" id="simulated-bottom-bezel">
+          <div className="w-24 h-1 bg-slate-700 rounded-full absolute bottom-2 left-1/2 transform -translate-x-1/2" />
+        </div>
 
-            <div className="pt-4 flex flex-col sm:flex-row justify-center gap-3">
-              <button
-                onClick={handleRestart}
-                className="px-8 py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-900/20"
-              >
-                <RefreshCw className="w-4 h-4" /> Jogar Novamente
-              </button>
-            </div>
-          </motion.div>
-        )}
+      </div>
 
-      </main>
-
-      {/* FEEDBACK OVERLAYS MODALS */}
+      {/* FEEDBACK OVERLAYS MODALS (Rendered inside the responsive phone screen context) */}
       <AnimatePresence>
         {feedbackModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-6 z-50 font-sans"
+            className="absolute inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans"
+            id="global-feedback-modal"
           >
             <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 15 }}
-              className="bg-slate-900 border-2 border-slate-800 max-w-md w-full p-6 rounded-2xl shadow-2xl space-y-4"
+              className="bg-slate-900 border border-slate-800 max-w-[320px] w-full p-5 rounded-2xl shadow-2xl space-y-4"
             >
-              <h3 className={`text-lg font-black tracking-tight ${
-                feedbackModal.type === 'success' ? 'text-emerald-400' : feedbackModal.type === 'warning' ? 'text-amber-400' : 'text-rose-500'
-              }`}>
+              <h3 className="text-sm font-black tracking-tight text-white uppercase flex items-center gap-1.5">
+                <Shield className="w-4 h-4 text-blue-500 animate-pulse" />
                 {feedbackModal.title}
               </h3>
               
-              <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-medium">
+              <p className="text-xs text-slate-200 leading-relaxed font-medium">
                 {feedbackModal.message}
               </p>
 
-              {/* Effects panel */}
-              <div className="grid grid-cols-2 gap-3 bg-slate-950 p-3 rounded-xl font-mono text-xs border border-slate-850">
-                <div>
-                  <span className="text-slate-500 uppercase text-[9px] font-bold">Pontos</span>
-                  <p className={`font-bold ${feedbackModal.points >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                    {feedbackModal.points >= 0 ? `+${feedbackModal.points}` : feedbackModal.points} XP
-                  </p>
-                </div>
-                <div>
-                  <span className="text-slate-500 uppercase text-[9px] font-bold">Saúde Auditiva</span>
-                  <p className={`font-bold ${feedbackModal.health >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                    {feedbackModal.health >= 0 ? 'Sem Danos' : `${feedbackModal.health}%`}
-                  </p>
-                </div>
-              </div>
-
               <button
                 onClick={feedbackModal.onClose}
-                className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1"
               >
                 Prosseguir <UserCheck className="w-3.5 h-3.5" />
               </button>
@@ -868,10 +1049,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* FOOTER */}
-      <footer className="border-t border-slate-900 py-3 text-center text-[10px] text-slate-500 font-mono tracking-wider z-20 bg-slate-950/40">
-        EPI Protetor Auditivo RPG © 2026 • Norma Regulamentadora NR 15 & NR 6 • Serviço Social da Indústria (SESI)
-      </footer>
     </div>
   );
 }

@@ -148,20 +148,6 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({ node, onSelectChoice }
                   <span className="text-slate-200 group-hover:text-amber-400 font-medium transition-colors pr-4">
                     {idx + 1}. {choice.text}
                   </span>
-                  
-                  {/* Subtle point feedback preview (educational benefit) */}
-                  <div className="flex gap-2 shrink-0 text-[10px] font-mono font-bold uppercase">
-                    {choice.pointsEffect !== 0 && (
-                      <span className={choice.pointsEffect > 0 ? 'text-emerald-400' : 'text-red-400'}>
-                        {choice.pointsEffect > 0 ? `+${choice.pointsEffect} pts` : `${choice.pointsEffect} pts`}
-                      </span>
-                    )}
-                    {choice.healthEffect !== 0 && (
-                      <span className={choice.healthEffect > 0 ? 'text-emerald-400' : 'text-red-400'}>
-                        {choice.healthEffect > 0 ? `+${choice.healthEffect}% Saúde` : `${choice.healthEffect}% Saúde`}
-                      </span>
-                    )}
-                  </div>
                 </button>
               ))}
             </div>

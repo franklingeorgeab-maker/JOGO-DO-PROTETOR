@@ -115,8 +115,8 @@ export const EpiInspector: React.FC<EpiInspectorProps> = ({ shift, onFinishInspe
       {/* STEP 1: SELECTION */}
       {step === 'selection' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-          <div className="bg-blue-500/5 border border-blue-500/20 rounded-xl p-4 text-xs text-blue-300 leading-relaxed">
-            📢 <strong>Instrução da Segurança:</strong> Na bancada à sua frente estão dispostos alguns equipamentos. Avalie e decida qual levar para o chão de fábrica ruidoso.
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 leading-relaxed">
+            📢 <strong>Instrução:</strong> Na bancada à sua frente estão dispostos alguns equipamentos. Avalie e decida qual levar para o chão de fábrica.
           </div>
 
           <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3">Selecione uma opção na Bancada:</h3>
@@ -127,32 +127,30 @@ export const EpiInspector: React.FC<EpiInspectorProps> = ({ shift, onFinishInspe
             <div
               id="opt-proprio"
               onClick={() => handleSelectOption('proprio_etiqueta')}
-              className="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-xl p-4 transition-all group flex items-center justify-between gap-4"
+              className="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-blue-500 rounded-xl p-4 transition-all group flex items-center justify-between gap-4"
             >
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="bg-emerald-500/10 text-emerald-400 text-[10px] px-2 py-0.5 rounded font-bold uppercase border border-emerald-500/20">Seu Equipamento</span>
-                  <span className="text-[10px] text-slate-500 font-mono">Atenção: 23 dB NRRsf</span>
+                  <span className="bg-slate-800 text-slate-300 text-[10px] px-2 py-0.5 rounded font-bold uppercase border border-slate-700">Equipamento A</span>
                 </div>
-                <h4 className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">Seu Abafador de Conchas (Com Etiqueta)</h4>
-                <p className="text-xs text-slate-400 mt-0.5">Seu protetor higienizado, guardado na caixa com etiqueta de nome.</p>
+                <h4 className="text-sm font-bold text-white group-hover:text-blue-400 transition-colors">Abafador de Conchas com Identificação</h4>
+                <p className="text-xs text-slate-400 mt-0.5">Protetor individual higienizado e guardado na caixa com etiqueta de nome.</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
             </div>
 
             {/* OPTION 2: PROTETOR DE SILICONE PLUG */}
             <div
               id="opt-plug"
               onClick={() => handleSelectOption('plug')}
-              className="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-blue-500/50 rounded-xl p-4 transition-all group flex items-center justify-between gap-4"
+              className="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-blue-500 rounded-xl p-4 transition-all group flex items-center justify-between gap-4"
             >
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="bg-blue-500/10 text-blue-400 text-[10px] px-2 py-0.5 rounded font-bold uppercase border border-blue-500/20">Plug Novo</span>
-                  <span className="text-[10px] text-slate-500 font-mono">Atenção: 15 dB NRRsf</span>
+                  <span className="bg-slate-800 text-slate-300 text-[10px] px-2 py-0.5 rounded font-bold uppercase border border-slate-700">Equipamento B</span>
                 </div>
                 <h4 className="text-sm font-bold text-white group-hover:text-blue-400 transition-colors">Protetor de Silicone Tipo Plug</h4>
-                <p className="text-xs text-slate-400 mt-0.5">Dispositivo auricular leve e macio. Requer técnica de inserção.</p>
+                <p className="text-xs text-slate-400 mt-0.5">Dispositivo de inserção auricular leve e flexível.</p>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
             </div>
@@ -161,33 +159,32 @@ export const EpiInspector: React.FC<EpiInspectorProps> = ({ shift, onFinishInspe
             <div
               id="opt-colega"
               onClick={() => handleSelectOption('colega')}
-              className="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl p-4 transition-all group flex items-center justify-between gap-4"
+              className="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-blue-500 rounded-xl p-4 transition-all group flex items-center justify-between gap-4"
             >
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="bg-amber-500/10 text-amber-400 text-[10px] px-2 py-0.5 rounded font-bold uppercase border border-amber-500/20">EPI Alheio</span>
-                  <span className="text-[10px] text-slate-500 font-mono">Usado</span>
+                  <span className="bg-slate-800 text-slate-300 text-[10px] px-2 py-0.5 rounded font-bold uppercase border border-slate-700">Equipamento C</span>
                 </div>
-                <h4 className="text-sm font-bold text-white group-hover:text-amber-400 transition-colors">Abafador de Outro Colega (Sem Etiqueta)</h4>
-                <p className="text-xs text-slate-400 mt-0.5">Está solto na bancada, com manchas visíveis de graxa e cera.</p>
+                <h4 className="text-sm font-bold text-white group-hover:text-blue-400 transition-colors">Abafador de Outro Funcionário</h4>
+                <p className="text-xs text-slate-400 mt-0.5">Protetor que está solto sobre a bancada de trabalho comum.</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
             </div>
 
             {/* OPTION 4: ENTRAR SEM EPI */}
             <div
               id="opt-sem"
               onClick={() => handleSelectOption('sem')}
-              className="cursor-pointer bg-red-950/20 hover:bg-red-950/40 border border-red-900/40 hover:border-red-500 rounded-xl p-4 transition-all group flex items-center justify-between gap-4"
+              className="cursor-pointer bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-blue-500 rounded-xl p-4 transition-all group flex items-center justify-between gap-4"
             >
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="bg-red-500/10 text-red-400 text-[10px] px-2 py-0.5 rounded font-bold uppercase border border-red-500/20">Risco Alto</span>
+                  <span className="bg-slate-800 text-slate-300 text-[10px] px-2 py-0.5 rounded font-bold uppercase border border-slate-700">Opção D</span>
                 </div>
-                <h4 className="text-sm font-bold text-red-200 group-hover:text-red-400 transition-colors">Entrar Sem EPI (Ficar Sem)</h4>
-                <p className="text-xs text-red-400 mt-0.5">Ir para as máquinas sem nenhuma proteção acústica.</p>
+                <h4 className="text-sm font-bold text-white group-hover:text-blue-400 transition-colors">Entrar sem Protetor</h4>
+                <p className="text-xs text-slate-400 mt-0.5">Seguir diretamente para as máquinas sem equipamento de proteção.</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-red-400 group-hover:translate-x-1 transition-all" />
+              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
             </div>
 
           </div>
@@ -197,48 +194,46 @@ export const EpiInspector: React.FC<EpiInspectorProps> = ({ shift, onFinishInspe
       {/* STEP 2: FITTING */}
       {step === 'fitting' && selectedOption && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-          <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4 text-xs text-amber-300 leading-relaxed">
-            🔍 <strong>Como você vai colocar o protetor selecionado?</strong> Escolha o método de ajuste para vedação acústica ideal das conchas ou do plug.
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 leading-relaxed">
+            🔍 <strong>Como você vai colocar o protetor selecionado?</strong> Escolha o método de ajuste.
           </div>
 
-          <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-2">Selecione a Técnica de Encaixe:</h3>
+          <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-2">Selecione o Método de Encaixe:</h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
-            {/* CORRECT TECHNIQUE */}
+            {/* METHOD A */}
             <div
               id="fit-correct"
               onClick={() => setFitCorrect(true)}
               className={`cursor-pointer border p-5 rounded-xl transition-all ${
-                fitCorrect === true ? 'border-emerald-500 bg-emerald-500/10' : 'border-slate-800 bg-slate-900/30 hover:border-slate-700'
+                fitCorrect === true ? 'border-blue-500 bg-blue-500/10' : 'border-slate-800 bg-slate-900/30 hover:border-slate-700'
               }`}
             >
-              <h4 className="font-extrabold text-sm text-emerald-400 mb-2">Técnica Profissional</h4>
+              <h4 className="font-extrabold text-sm text-slate-200 mb-2">Método de Ajuste 1</h4>
               <p className="text-xs text-slate-300 leading-relaxed">
                 {selectedOption === 'plug' 
-                  ? 'Puxar o topo da orelha para cima e para trás com a mão oposta para retificar o canal auditivo, inserindo o plugue até vedar completamente.'
-                  : 'Regulo as hastes, afasto os cabelos da orelha e encaixo as conchas firmemente cobrindo todo o pavilhão auricular sem frestas.'
+                  ? 'Puxar a orelha para cima e para trás com a outra mão para abrir o canal auditivo, inserindo o protetor tipo plugue firmemente.'
+                  : 'Ajustar a altura das conchas, afastar o cabelo das orelhas e encaixar as conchas cobrindo os ouvidos por completo.'
                 }
               </p>
-              <span className="text-[10px] text-slate-500 block mt-3">✓ Recomendado pela NR 6</span>
             </div>
 
-            {/* INCORRECT TECHNIQUE */}
+            {/* METHOD B */}
             <div
               id="fit-incorrect"
               onClick={() => setFitCorrect(false)}
               className={`cursor-pointer border p-5 rounded-xl transition-all ${
-                fitCorrect === false ? 'border-red-500 bg-red-500/10' : 'border-slate-800 bg-slate-900/30 hover:border-slate-700'
+                fitCorrect === false ? 'border-blue-500 bg-blue-500/10' : 'border-slate-800 bg-slate-900/30 hover:border-slate-700'
               }`}
             >
-              <h4 className="font-extrabold text-sm text-red-400 mb-2">Ajuste Rápido de Pressão</h4>
+              <h4 className="font-extrabold text-sm text-slate-200 mb-2">Método de Ajuste 2</h4>
               <p className="text-xs text-slate-300 leading-relaxed">
                 {selectedOption === 'plug'
-                  ? 'Apenas empurrar o plug de silicone diretamente no ouvido sem mexer na orelha, confiando que ele se ajeita sozinho.'
-                  : 'Colocar o abafador rápido sobre as orelhas e boné, sem ajustar a altura das conchas ou verificar se há frestas frouxas.'
+                  ? 'Colocar o plug de silicone pressionando diretamente no ouvido sem mexer na orelha.'
+                  : 'Encaixar o abafador de conchas diretamente sobre a cabeça e cabelo de forma rápida.'
                 }
               </p>
-              <span className="text-[10px] text-slate-500 block mt-3">✗ Pode vazar ruído industrial</span>
             </div>
 
           </div>

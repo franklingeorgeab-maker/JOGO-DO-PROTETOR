@@ -7,7 +7,7 @@ import { DialogueBox } from './components/DialogueBox';
 import { WorkbenchMiniGame } from './components/WorkbenchMiniGame';
 import { audioEngine } from './audio';
 import { motion, AnimatePresence } from 'motion/react';
-import { Shield, Sparkles, AlertOctagon, Heart, Trophy, RefreshCw, Volume2, VolumeX, BookOpen, AlertTriangle, UserCheck, Award, Printer, HelpCircle } from 'lucide-react';
+import { Shield, Sparkles, AlertOctagon, Heart, Trophy, RefreshCw, Volume2, VolumeX, BookOpen, AlertTriangle, UserCheck, Award, Printer, HelpCircle, Maximize2, Minimize2 } from 'lucide-react';
 
 export default function App() {
   const [gameState, setGameState] = useState<GameState>({
@@ -47,6 +47,28 @@ export default function App() {
   const [activeQuizQuestionIndex, setActiveQuizQuestionIndex] = useState(0);
   const [showQuizOverlay, setShowQuizOverlay] = useState(false);
   const [isSuspended, setIsSuspended] = useState(false);
+
+  // Fullscreen layout state
+  const [isFullscreenLayout, setIsFullscreenLayout] = useState(false);
+
+  const toggleFullscreen = () => {
+    audioEngine.playSFX('click');
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      setIsFullscreenLayout(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreenLayout(false);
+    }
+  };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreenLayout(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
   // Trigger audio engine on initial action
   const unmuteAudio = () => {
@@ -698,43 +720,61 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen max-h-screen w-screen bg-slate-950 text-white flex flex-col justify-center items-center font-sans select-none relative overflow-hidden p-0 md:p-4 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950">
+    <div className={`h-screen max-h-screen w-screen bg-slate-950 text-white flex flex-col justify-center items-center font-sans select-none relative overflow-hidden bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-slate-950 ${
+      isFullscreenLayout ? "p-0" : "p-0 md:p-4"
+    }`}>
       
-      {/* Immersive Smartphone Bezel Container (Desktop simulated frame horizontal, full screen on mobile) */}
-      <div className="w-full h-[100dvh] max-h-[100dvh] md:h-[500px] md:max-h-[95vh] md:w-[920px] md:max-w-[98vw] md:border-[10px] md:border-slate-800 md:rounded-[45px] md:shadow-2xl md:relative md:overflow-hidden md:bg-slate-950 flex flex-col md:ring-4 md:ring-slate-900 bg-slate-950" id="smartphone-wrapper">
+      {/* Immersive Smartphone Bezel Container or Fullscreen Container (Takes up entire screen if isFullscreenLayout is true) */}
+      <div className={`flex flex-col bg-slate-950 relative overflow-hidden transition-all duration-300 ${
+        isFullscreenLayout 
+          ? "w-screen h-screen max-h-screen max-w-none border-0 rounded-none ring-0 p-0"
+          : "w-full h-[100dvh] max-h-[100dvh] md:h-[620px] md:max-h-[95vh] md:w-[1120px] md:max-w-[98vw] md:border-[10px] md:border-slate-800 md:rounded-[45px] md:shadow-2xl md:ring-4 md:ring-slate-900"
+      }`} id="smartphone-wrapper">
         
         {/* Dynamic Island / Notch Bezel (Desktop Simulated Only) */}
-        <div className="hidden md:block absolute top-0 left-1/2 transform -translate-x-1/2 w-36 h-6 bg-slate-800 rounded-b-2xl z-50 pointer-events-none" id="simulated-bezel-island">
-          <div className="w-12 h-1 bg-black rounded-full mx-auto mt-1" />
-        </div>
+        {!isFullscreenLayout && (
+          <div className="hidden md:block absolute top-0 left-1/2 transform -translate-x-1/2 w-36 h-6 bg-slate-800 rounded-b-2xl z-50 pointer-events-none" id="simulated-bezel-island">
+            <div className="w-12 h-1 bg-black rounded-full mx-auto mt-1" />
+          </div>
+        )}
 
         {/* Dynamic Simulated Mobile Status Bar (Top of Mobile Screen) */}
-        <div className="h-12 shrink-0 bg-slate-950/90 border-b border-slate-900 px-4 pt-2 md:pt-4 flex justify-between items-center text-[10px] font-mono text-slate-400 z-40 relative select-none" id="simulated-status-bar">
-          <div className="flex items-center gap-1 font-bold">
-            <Shield className="w-3.5 h-3.5 text-blue-500 animate-pulse" />
-            <span className="text-white uppercase tracking-wider font-sans font-black">EPI PRO</span>
+        <div className="h-14 shrink-0 bg-slate-950/95 border-b border-slate-900 px-5 pt-1 flex justify-between items-center text-xs font-mono text-slate-400 z-40 relative select-none" id="simulated-status-bar">
+          <div className="flex items-center gap-1.5 font-bold">
+            <Shield className="w-4 h-4 text-blue-500 animate-pulse" />
+            <span className="text-white uppercase tracking-widest font-sans font-black text-xs md:text-sm">EPI PRO</span>
           </div>
           
           {/* Active Level Title indicator */}
-          <div className="font-bold text-slate-300 text-[9px] uppercase tracking-wider">
-            {activeScreen === 'gameplay' ? `ÁREA ${gameState.currentLevel}` : 'Treinamento'}
+          <div className="font-black text-slate-200 text-xs md:text-sm uppercase tracking-widest">
+            {activeScreen === 'gameplay' ? `🏢 SETOR ${gameState.currentLevel}` : '📋 CAPACITAÇÃO SST'}
           </div>
 
-          {/* Right Controls (Mute / Restart Shortcuts) */}
-          <div className="flex items-center gap-2.5">
+          {/* Right Controls (Fullscreen, Mute, Restart Shortcuts) */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={toggleFullscreen}
+              className="px-3 py-1 bg-gradient-to-r from-blue-600/30 to-indigo-600/30 hover:from-blue-500/40 hover:to-indigo-500/40 border border-blue-500/40 hover:border-blue-400 text-blue-200 hover:text-white rounded-xl text-[10px] md:text-xs font-sans font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-blue-900/10 active:scale-95 animate-pulse"
+              title={isFullscreenLayout ? "Minimizar Tela" : "Tela Cheia"}
+            >
+              {isFullscreenLayout ? <Minimize2 className="w-3.5 h-3.5 text-amber-400" /> : <Maximize2 className="w-3.5 h-3.5 text-blue-400" />}
+              <span className="tracking-wider">{isFullscreenLayout ? "TELA NORMAL" : "TELA CHEIA"}</span>
+            </button>
+
             <button
               onClick={gameState.isMuted ? unmuteAudio : toggleMute}
-              className="p-1 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl hover:text-white transition-all cursor-pointer"
               title={gameState.isMuted ? "Ativar Áudio" : "Mutar Áudio"}
             >
-              {gameState.isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-500" /> : <Volume2 className="w-3.5 h-3.5 text-emerald-400" />}
+              {gameState.isMuted ? <VolumeX className="w-4 h-4 text-rose-500 animate-bounce" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
             </button>
+
             <button
               onClick={handleRestart}
-              className="p-1 hover:text-white transition-colors cursor-pointer text-slate-400"
+              className="p-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl hover:text-white transition-all cursor-pointer text-slate-400"
               title="Reiniciar"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-4 h-4" />
             </button>
           </div>
         </div>

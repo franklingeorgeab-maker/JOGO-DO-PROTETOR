@@ -78,6 +78,28 @@ export const ShiftSelector: React.FC<ShiftSelectorProps> = ({ onSelectShift }) =
         </motion.p>
       </div>
 
+      {/* GIANT SCREEN EXPANSION ACTION BUTTON */}
+      <motion.button
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: [1, 1.03, 1], opacity: 1 }}
+        transition={{ repeat: Infinity, repeatType: "reverse", duration: 1.5, ease: "easeInOut" }}
+        onClick={() => {
+          audioEngine.playSFX('click');
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        }}
+        className="w-full max-w-xs mb-5 py-3 px-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 hover:from-emerald-500 hover:via-teal-500 hover:to-blue-500 text-white font-black text-xs md:text-sm rounded-2xl shadow-xl shadow-emerald-950/40 flex items-center justify-center gap-2 border border-emerald-400/40 active:scale-95 transition-all cursor-pointer uppercase tracking-widest"
+      >
+        <span className="relative flex h-2.5 w-2.5 shrink-0">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-300"></span>
+        </span>
+        🖥️ JOGAR EM TELA CHEIA (RECOMENDADO)
+      </motion.button>
+
       <div className="flex flex-col gap-2.5 w-full max-w-xs shrink-0">
         {cards.map((card, idx) => (
           <motion.div

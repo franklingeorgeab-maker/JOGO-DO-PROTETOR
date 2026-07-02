@@ -1191,9 +1191,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
         {/* RACING-GAME STYLE TRANSPARENT CONTROL OVERLAYS */}
         {/* Left-side transparent joystick */}
-        <div className="absolute bottom-4 left-4 z-30 select-none opacity-40 hover:opacity-80 transition-opacity" id="transparent-joystick-zone">
+        <div className="absolute bottom-6 left-6 z-30 select-none opacity-50 hover:opacity-90 transition-opacity" id="transparent-joystick-zone">
           <div
-            className="w-20 h-20 bg-slate-950/60 rounded-full border border-slate-700/80 flex items-center justify-center relative touch-none select-none cursor-grab active:cursor-grabbing backdrop-blur-xs"
+            className="w-28 h-28 bg-slate-950/70 rounded-full border border-slate-700 flex items-center justify-center relative touch-none select-none cursor-grab active:cursor-grabbing backdrop-blur-xs"
             onTouchStart={handleJoystickStart}
             onTouchMove={handleJoystickMove}
             onTouchEnd={handleJoystickEnd}
@@ -1203,48 +1203,48 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             onMouseLeave={handleJoystickEnd}
           >
             {/* Guide markers */}
-            <div className="absolute top-1 w-1 h-1 bg-slate-600 rounded-full" />
-            <div className="absolute bottom-1 w-1 h-1 bg-slate-600 rounded-full" />
-            <div className="absolute left-1 w-1 h-1 bg-slate-600 rounded-full" />
-            <div className="absolute right-1 w-1 h-1 bg-slate-600 rounded-full" />
+            <div className="absolute top-1.5 w-1.5 h-1.5 bg-slate-500 rounded-full" />
+            <div className="absolute bottom-1.5 w-1.5 h-1.5 bg-slate-500 rounded-full" />
+            <div className="absolute left-1.5 w-1.5 h-1.5 bg-slate-500 rounded-full" />
+            <div className="absolute right-1.5 w-1.5 h-1.5 bg-slate-500 rounded-full" />
 
             {/* Inner thumbstick knob */}
             <div
-              className="w-9 h-9 bg-slate-800/80 rounded-full border border-slate-600 absolute shadow-lg flex items-center justify-center select-none pointer-events-none transition-transform duration-75"
+              className="w-13 h-13 bg-slate-800 rounded-full border-2 border-slate-600 absolute shadow-xl flex items-center justify-center select-none pointer-events-none transition-transform duration-75"
               style={{
-                transform: `translate(${joystickOffset.x * 0.7}px, ${joystickOffset.y * 0.7}px)`,
+                transform: `translate(${joystickOffset.x * 0.9}px, ${joystickOffset.y * 0.9}px)`,
                 borderColor: joystickActive.current ? '#fbbf24' : '#64748b'
               }}
             >
-              <div className="w-3.5 h-3.5 bg-amber-500/30 rounded-full" />
+              <div className="w-5 h-5 bg-amber-500/40 rounded-full" />
             </div>
           </div>
         </div>
 
         {/* Right-side transparent actions bar */}
-        <div className="absolute bottom-4 right-4 z-30 flex items-center gap-3 select-none" id="transparent-actions-zone">
+        <div className="absolute bottom-6 right-6 z-30 flex items-center gap-4 select-none" id="transparent-actions-zone">
           {/* Quiz Button (brings questions one by one) */}
           <button
             onClick={() => {
               audioEngine.playSFX('click');
               setShowQuizOverlay(true);
             }}
-            className="w-12 h-12 bg-amber-500/20 hover:bg-amber-500/40 border border-amber-500/40 text-amber-400 rounded-full flex flex-col items-center justify-center shadow-lg active:scale-90 transition-all cursor-pointer backdrop-blur-xs"
+            className="w-18 h-18 bg-amber-500/25 hover:bg-amber-500/40 border-2 border-amber-500/50 text-amber-400 rounded-full flex flex-col items-center justify-center shadow-2xl active:scale-90 transition-all cursor-pointer backdrop-blur-xs"
             title="Desafio SST"
           >
-            <HelpCircle className="w-4 h-4 text-amber-400" />
-            <span className="text-[6px] uppercase font-black tracking-wider mt-0.5">SST Quiz</span>
+            <HelpCircle className="w-6 h-6 text-amber-400 animate-pulse" />
+            <span className="text-[8px] uppercase font-black tracking-wider mt-0.5">SST Quiz</span>
           </button>
 
           {/* Quick Reaction Button for Pipe burst (Level 6) */}
           {pipeBurstActive && (
             <button
               onClick={handlePipeBurstAction}
-              className="w-12 h-12 bg-rose-600/30 hover:bg-rose-600/50 border border-rose-500/50 text-rose-200 rounded-full flex flex-col items-center justify-center shadow-lg active:scale-90 transition-all cursor-pointer backdrop-blur-xs animate-pulse"
+              className="w-18 h-18 bg-rose-600/40 hover:bg-rose-600/65 border-2 border-rose-500 text-rose-200 rounded-full flex flex-col items-center justify-center shadow-2xl active:scale-90 transition-all cursor-pointer backdrop-blur-xs animate-pulse"
               title="Proteger!"
             >
-              <Shield className="w-4 h-4 text-white" />
-              <span className="text-[6px] uppercase font-black tracking-wider mt-0.5">Reagir</span>
+              <Shield className="w-6 h-6 text-white" />
+              <span className="text-[8px] uppercase font-black tracking-wider mt-0.5">Reagir</span>
             </button>
           )}
 
@@ -1255,11 +1255,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               if (e.cancelable) e.preventDefault();
               checkInteractions();
             }}
-            className="w-14 h-14 bg-blue-500/20 hover:bg-blue-500/40 border border-blue-500/40 text-blue-300 rounded-full shadow-lg flex flex-col items-center justify-center active:scale-90 transition-all cursor-pointer backdrop-blur-xs"
+            className="w-20 h-20 bg-blue-500/30 hover:bg-blue-500/50 border-2 border-blue-500 text-blue-300 rounded-full shadow-2xl flex flex-col items-center justify-center active:scale-90 transition-all cursor-pointer backdrop-blur-xs"
             title="Interagir [E]"
           >
-            <span className="text-[7px] uppercase font-black tracking-widest opacity-80">Ação</span>
-            <span className="text-xs font-black -mt-0.5">[E]</span>
+            <span className="text-[8px] md:text-[9px] uppercase font-black tracking-widest opacity-90">AÇÃO</span>
+            <span className="text-sm md:text-base font-black -mt-0.5">[E]</span>
           </button>
         </div>
 

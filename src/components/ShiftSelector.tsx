@@ -48,70 +48,65 @@ export const ShiftSelector: React.FC<ShiftSelectorProps> = ({ onSelectShift }) =
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[600px] text-white p-6 md:p-12 font-sans">
-      <div className="max-w-4xl w-full text-center mb-10">
+    <div className="flex flex-col items-center justify-center h-full text-white p-4 font-sans select-none overflow-hidden max-w-full">
+      <div className="w-full text-center mb-4">
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/30 px-3 py-1.5 rounded-full text-xs font-semibold text-blue-400 uppercase tracking-widest mb-4"
+          transition={{ duration: 0.4 }}
+          className="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/30 px-2.5 py-1 rounded-full text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-2"
         >
-          <Zap className="w-3.5 h-3.5 animate-pulse" /> Treinamento EPI Protetor Auditivo
+          <Zap className="w-3 h-3 animate-pulse" /> Treinamento de Proteção Auditiva
         </motion.div>
 
         <motion.h1
-          initial={{ opacity: 0, y: -10 }}
+          initial={{ opacity: 0, y: -5 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-4xl md:text-5xl font-black tracking-tight text-white font-sans bg-clip-text"
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="text-base md:text-lg font-black tracking-tight text-white font-sans uppercase"
         >
-          SELECIONE SEU TURNO DE TRABALHO
+          Selecione seu Turno de Trabalho
         </motion.h1>
 
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-3 text-slate-400 text-sm md:text-base max-w-2xl mx-auto"
+          transition={{ duration: 0.4, delay: 0.2 }}
+          className="mt-1 text-slate-400 text-[10px] max-w-xs mx-auto leading-normal"
         >
-          Cada turno apresenta desafios específicos que afetam a adesão, o conforto e a atenção ao uso dos protetores auditivos (EPIs).
+          Cada período do dia traz desafios específicos para o uso correto do EPI.
         </motion.p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
+      <div className="flex flex-col gap-2.5 w-full max-w-xs shrink-0">
         {cards.map((card, idx) => (
           <motion.div
             key={card.id}
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 * idx + 0.3 }}
+            transition={{ duration: 0.3, delay: 0.1 * idx + 0.2 }}
             onClick={() => handleSelect(card.id)}
-            className={`cursor-pointer group flex flex-col justify-between border rounded-2xl p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-lg ${card.colorClass}`}
+            className="cursor-pointer group flex items-center gap-3 border border-slate-800/80 hover:border-amber-500 bg-slate-900/40 p-3 rounded-xl transition-all duration-300 hover:shadow-lg active:scale-[0.98]"
           >
-            <div>
-              <div className="flex justify-between items-start mb-6">
-                <div className="p-3 bg-slate-800/80 rounded-xl group-hover:scale-110 transition-transform duration-300">
-                  {card.icon}
-                </div>
-                <span className={`text-xs border px-2.5 py-1 rounded-full font-medium ${card.badgeColor}`}>
-                  {card.badge}
+            <div className="p-2 bg-slate-800/80 rounded-lg group-hover:scale-105 transition-transform shrink-0">
+              {React.cloneElement(card.icon, { className: 'w-6 h-6' })}
+            </div>
+            
+            <div className="flex-1 min-w-0">
+              <div className="flex justify-between items-center gap-1">
+                <h2 className="text-[11px] font-bold text-slate-100 group-hover:text-white truncate">
+                  {card.title}
+                </h2>
+                <span className={`text-[7px] shrink-0 border px-1.5 py-0.5 rounded-full font-bold font-sans uppercase tracking-wider ${card.badgeColor}`}>
+                  {card.badge.split(' ')[0]}
                 </span>
               </div>
-
-              <h2 className="text-xl font-bold mb-1 text-slate-100 group-hover:text-white transition-colors">
-                {card.title}
-              </h2>
-              <p className="font-mono text-xs text-blue-400 font-semibold tracking-wider mb-3">
+              <p className="font-mono text-[8px] text-blue-400 font-semibold tracking-wider -mt-0.5">
                 {card.time}
               </p>
-              <p className="text-sm text-slate-400 leading-relaxed group-hover:text-slate-300 transition-colors">
+              <p className="text-[9px] text-slate-400 leading-tight mt-0.5 line-clamp-2">
                 {card.description}
               </p>
-            </div>
-
-            <div className="mt-8 pt-4 border-t border-slate-800/60 flex items-center justify-between text-xs font-semibold text-blue-400 group-hover:text-blue-300">
-              <span>Iniciar Expediente</span>
-              <span className="transform translate-x-0 group-hover:translate-x-1.5 transition-transform">→</span>
             </div>
           </motion.div>
         ))}
@@ -120,11 +115,11 @@ export const ShiftSelector: React.FC<ShiftSelectorProps> = ({ onSelectShift }) =
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
-        className="mt-12 flex items-center gap-2 text-xs text-slate-500 font-mono"
+        transition={{ delay: 0.6 }}
+        className="mt-4 flex items-center gap-1.5 text-[8px] text-slate-500 font-mono uppercase tracking-wider"
       >
-        <ShieldAlert className="w-4 h-4 text-slate-500" />
-        NR 15 e NR 6 - Limites de Tolerância e Uso de EPI Obrigatório
+        <ShieldAlert className="w-3.5 h-3.5 text-slate-500" />
+        NR 15 & NR 6 • Segurança do Trabalho
       </motion.div>
     </div>
   );

@@ -1,13 +1,69 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { GameState, EpiType } from '../types';
+import { GameState, EpiType, DialogueNode } from '../types';
 import { audioEngine } from '../audio';
-import { Play, RotateCcw, AlertTriangle, Volume2, VolumeX, Shield, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Play, RotateCcw, AlertTriangle, Volume2, VolumeX, Shield, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { DialogueBox } from './DialogueBox';
+
+const quizQuestions = [
+  {
+    text: "Qual é o limite seguro de ruído diário sem proteção?",
+    choices: [
+      { text: "85 decibéis (dB) por 8 horas", isCorrect: true },
+      { text: "100 decibéis (dB) por 8 horas", isCorrect: false },
+      { text: "120 decibéis (dB) por 8 horas", isCorrect: false }
+    ]
+  },
+  {
+    text: "Qual a melhor forma de higienizar o protetor tipo plug?",
+    choices: [
+      { text: "Água morna e sabão neutro", isCorrect: true },
+      { text: "Álcool de limpeza ou solvente", isCorrect: false },
+      { text: "Pano seco e graxa protetora", isCorrect: false }
+    ]
+  },
+  {
+    text: "O que diz a NR 15 sobre exposição contínua ao barulho?",
+    choices: [
+      { text: "Exposição sem proteção causa perda auditiva irreversível", isCorrect: true },
+      { text: "É permitida exposição de 110dB sem limite de tempo", isCorrect: false },
+      { text: "O ouvido se acostuma com o barulho em 3 dias", isCorrect: false }
+    ]
+  },
+  {
+    text: "Qual erro comum compromete a vedação do protetor auricular?",
+    choices: [
+      { text: "Retirar o EPI no barulho para conversar", isCorrect: true },
+      { text: "Utilizar o estojo correto para guardá-lo", isCorrect: false },
+      { text: "Lavar as mãos antes de tocar no plug de silicone", isCorrect: false }
+    ]
+  },
+  {
+    text: "Como deve ser feita a inserção correta do plug de silicone?",
+    choices: [
+      { text: "Puxar a orelha para cima e para trás", isCorrect: true },
+      { text: "Inserir sem puxar, empurrando o mais rápido possível", isCorrect: false },
+      { text: "Molhar em água gelada antes de encaixar no canal", isCorrect: false }
+    ]
+  }
+];
 
 interface GameCanvasProps {
   gameState: GameState;
   onTriggerEvent: (eventId: string, details?: any) => void;
   updatePositionInfo: (zone: string, db: number) => void;
+  currentDialogue: DialogueNode | null;
+  setCurrentDialogue: (dialogue: DialogueNode | null) => void;
+
+  // Quiz properties
+  quizMistakes: number;
+  setQuizMistakes: React.Dispatch<React.SetStateAction<number>>;
+  activeQuizQuestionIndex: number;
+  setActiveQuizQuestionIndex: React.Dispatch<React.SetStateAction<number>>;
+  showQuizOverlay: boolean;
+  setShowQuizOverlay: (show: boolean) => void;
+  isSuspended: boolean;
+  setIsSuspended: (suspended: boolean) => void;
 }
 
 // Bounding box interface for collisions
@@ -22,17 +78,27 @@ interface BoundingBox {
 export const GameCanvas: React.FC<GameCanvasProps> = ({
   gameState,
   onTriggerEvent,
-  updatePositionInfo
+  updatePositionInfo,
+  currentDialogue,
+  setCurrentDialogue,
+  quizMistakes,
+  setQuizMistakes,
+  activeQuizQuestionIndex,
+  setActiveQuizQuestionIndex,
+  showQuizOverlay,
+  setShowQuizOverlay,
+  isSuspended,
+  setIsSuspended
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   
-  // Player state
+  // Player state - Visually larger character
   const [player, setPlayer] = useState({
     x: 100, // Spawn on left side of room
     y: 270,
-    w: 24,
-    h: 36,
-    speed: 3.5,
+    w: 54, // Proportional larger size!
+    h: 81, // Proportional larger size!
+    speed: 4.0, // Faster, snappier movement
     direction: 'down' as 'up' | 'down' | 'left' | 'right',
     isMoving: false,
     frame: 0
@@ -201,6 +267,19 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     audioEngine.updateAmbientEnvironment(isNoiseLevel, hasEpi);
 
   }, [gameState.currentLevel, gameState.equippedEpi, gameState.isEpiProperlyFitted, gameState.isEpiDamaged]);
+
+  const lastLevel = useRef(gameState.currentLevel);
+  useEffect(() => {
+    if (gameState.currentLevel !== lastLevel.current) {
+      setPlayer(prev => ({
+        ...prev,
+        x: 60,
+        y: 270,
+        direction: 'right'
+      }));
+      lastLevel.current = gameState.currentLevel;
+    }
+  }, [gameState.currentLevel]);
 
   // Audio damage tick helper (Hurts every 1s if in loud level without proper protection)
   useEffect(() => {
@@ -696,17 +775,58 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       ctx.fillText('AVALIAÇÃO DE SAÚDE', 880, 157);
     }
 
-    // Header Display UI
+    // Sleek Modern HUD Indicator Left (Sector Info)
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.fillRect(240, 10, 480, 40);
-    ctx.strokeStyle = '#3b82f6';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(240, 10, 480, 40);
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(15, 12, 340, 32, 8);
+    ctx.fill();
+    ctx.stroke();
 
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 8.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('📍 SETOR:', 25, 32);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${roomTitle} — ${roomNoise}`, 480, 34);
+    ctx.font = '800 8.5px sans-serif';
+    ctx.fillText(roomTitle.toUpperCase(), 80, 32);
+
+    // Sleek Modern HUD Indicator Right (Sound decibel & animated VU Meter blocks)
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.strokeStyle = ambientDb >= 85 ? 'rgba(239, 68, 68, 0.6)' : 'rgba(16, 185, 129, 0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(605, 12, 340, 32, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = ambientDb >= 85 ? '#f87171' : '#34d399';
+    ctx.font = '900 8.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('🔊 RUÍDO:', 615, 32);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 8.5px monospace';
+    ctx.fillText(`${ambientDb} dB`, 665, 32);
+
+    // Dynamic graphical VU-Meter blocks (Very visual and intuitive!)
+    const numBlocks = 12;
+    const activeBlocks = Math.min(numBlocks, Math.ceil((ambientDb - 20) / 8));
+    for (let i = 0; i < numBlocks; i++) {
+      const bx = 740 + i * 15;
+      const by = 20;
+      const bw = 10;
+      const bh = 15;
+      
+      let blockColor = '#1e293b'; // off / inactive
+      if (i < activeBlocks) {
+        if (i < 6) blockColor = '#10b981'; // safe green
+        else if (i < 9) blockColor = '#fbbf24'; // warning yellow
+        else blockColor = '#ef4444'; // dangerous red
+      }
+      ctx.fillStyle = blockColor;
+      ctx.fillRect(bx, by, bw, bh);
+    }
 
     // Draw active solids for current level
     const activeSolids = getActiveSolids(level);
@@ -947,68 +1067,120 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       }
     });
 
-    // Draw Player Character
+    // Draw Player Character with relative proportional scaling
     let px = player.x;
     let py = player.y;
+    const sx = player.w / 24;
+    const sy = player.h / 36;
+
+    // Draw loud noise waves hitting player if unprotected in loud room (Very intuitive feedback!)
+    if (isLoudRoom) {
+      const hasEffectiveProtection = !!gameState.equippedEpi && 
+                                    gameState.isEpiProperlyFitted && 
+                                    !gameState.isEpiDamaged &&
+                                    (!gameState.hasMuffSnapped ? gameState.equippedEpi !== 'libus' : true);
+
+      if (!hasEffectiveProtection) {
+        const waveRadius = 16 + ((Date.now() / 150) % 3) * 12;
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(px + player.w / 2, py + 10 * sy, waveRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Flashing floating Warning badge above player's head
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚠️', px + player.w / 2, py - 10 * sy);
+      }
+    }
 
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
-    ctx.ellipse(px + player.w/2, py + player.h - 2, 12, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(px + player.w/2, py + player.h - 2 * sy, 12 * sx, 5 * sy, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Uniform shirt
     ctx.fillStyle = '#0284c7';
-    ctx.fillRect(px, py + 14, player.w, 16);
+    ctx.fillRect(px, py + 14 * sy, player.w, 16 * sy);
 
     // Legs animation
     ctx.fillStyle = '#1e293b';
+    const legW = 7 * sx;
+    const legH_long = 7 * sy;
+    const legH_short = 5 * sy;
+    const legH_mid = 6 * sy;
     if (player.isMoving && Math.floor(player.frame / 6) % 2 === 0) {
-      ctx.fillRect(px + 2, py + 30, 7, 7);
-      ctx.fillRect(px + 14, py + 30, 7, 5);
+      ctx.fillRect(px + 2 * sx, py + 30 * sy, legW, legH_long);
+      ctx.fillRect(px + 14 * sx, py + 30 * sy, legW, legH_short);
     } else if (player.isMoving) {
-      ctx.fillRect(px + 2, py + 30, 7, 5);
-      ctx.fillRect(px + 14, py + 30, 7, 7);
+      ctx.fillRect(px + 2 * sx, py + 30 * sy, legW, legH_short);
+      ctx.fillRect(px + 14 * sx, py + 30 * sy, legW, legH_long);
     } else {
-      ctx.fillRect(px + 2, py + 30, 7, 6);
-      ctx.fillRect(px + 14, py + 30, 7, 6);
+      ctx.fillRect(px + 2 * sx, py + 30 * sy, legW, legH_mid);
+      ctx.fillRect(px + 14 * sx, py + 30 * sy, legW, legH_mid);
     }
 
     // Skin
     ctx.fillStyle = '#ffedd5';
-    ctx.fillRect(px + 3, py + 4, 18, 11);
+    ctx.fillRect(px + 3 * sx, py + 4 * sy, 18 * sx, 11 * sy);
 
     // Hair
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(px + 3, py + 2, 18, 4);
+    ctx.fillRect(px + 3 * sx, py + 2 * sy, 18 * sx, 4 * sy);
 
     // Render Equipped EPI over Player!
     if (gameState.equippedEpi) {
       if (gameState.equippedEpi === 'plug') {
         // Small yellow silicone plug dots on ears
         ctx.fillStyle = '#eab308';
-        ctx.fillRect(px + 1, py + 8, 3, 3);
-        ctx.fillRect(px + player.w - 4, py + 8, 3, 3);
+        ctx.fillRect(px + 1 * sx, py + 8 * sy, 3 * sx, 3 * sy);
+        ctx.fillRect(px + player.w - 4 * sx, py + 8 * sy, 3 * sx, 3 * sy);
       } else {
         // Double-earmuffs drawing
         ctx.fillStyle = '#10b981'; // Green / Teal ear cups
-        ctx.fillRect(px - 3, py + 5, 5, 10);
-        ctx.fillRect(px + player.w - 2, py + 5, 5, 10);
+        ctx.fillRect(px - 3 * sx, py + 5 * sy, 5 * sx, 10 * sy);
+        ctx.fillRect(px + player.w - 2 * sx, py + 5 * sy, 5 * sx, 10 * sy);
         
         // Headband connection
         ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.5 * sx;
         ctx.beginPath();
-        ctx.arc(px + player.w / 2, py + 5, player.w / 2 + 1, Math.PI, 0);
+        ctx.arc(px + player.w / 2, py + 5 * sy, player.w / 2 + 1 * sx, Math.PI, 0);
         ctx.stroke();
       }
     }
   };
 
+  const handleQuizAnswer = (isCorrect: boolean) => {
+    if (isCorrect) {
+      audioEngine.playSFX('success');
+      onTriggerEvent('quiz_correct');
+      setShowQuizOverlay(false);
+      // Advance to next quiz question index
+      setActiveQuizQuestionIndex(prev => (prev + 1) % quizQuestions.length);
+    } else {
+      audioEngine.playSFX('error');
+      const nextMistakes = quizMistakes + 1;
+      setQuizMistakes(nextMistakes);
+      if (nextMistakes >= 3) {
+        setIsSuspended(true);
+      } else {
+        // Rollback 1 level/phase!
+        const prevLevel = Math.max(1, gameState.currentLevel - 1);
+        onTriggerEvent('room_transition_rollback', { nextLevel: prevLevel });
+        setShowQuizOverlay(false);
+        setActiveQuizQuestionIndex(prev => (prev + 1) % quizQuestions.length);
+      }
+    }
+  };
+
   return (
-    <div className="w-full flex flex-col select-none" id="gameplay-viewport-column">
+    <div className="w-full flex flex-col select-none relative" id="gameplay-viewport-column">
       
       {/* 1. Visual game view screen (strictly 16:9) */}
-      <div className="relative w-full aspect-[16/9] bg-slate-950 border-2 border-slate-900 rounded-2xl overflow-hidden shadow-2xl" id="canvas-container">
+      <div className="relative w-full aspect-[16/9] bg-slate-950 border-2 border-slate-900 rounded-3xl overflow-hidden shadow-2xl" id="canvas-container">
         <canvas
           ref={canvasRef}
           width={960}
@@ -1016,6 +1188,80 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           className="w-full h-full block cursor-crosshair"
           id="game-viewport"
         />
+
+        {/* RACING-GAME STYLE TRANSPARENT CONTROL OVERLAYS */}
+        {/* Left-side transparent joystick */}
+        <div className="absolute bottom-4 left-4 z-30 select-none opacity-40 hover:opacity-80 transition-opacity" id="transparent-joystick-zone">
+          <div
+            className="w-20 h-20 bg-slate-950/60 rounded-full border border-slate-700/80 flex items-center justify-center relative touch-none select-none cursor-grab active:cursor-grabbing backdrop-blur-xs"
+            onTouchStart={handleJoystickStart}
+            onTouchMove={handleJoystickMove}
+            onTouchEnd={handleJoystickEnd}
+            onMouseDown={handleJoystickStart}
+            onMouseMove={handleJoystickMove}
+            onMouseUp={handleJoystickEnd}
+            onMouseLeave={handleJoystickEnd}
+          >
+            {/* Guide markers */}
+            <div className="absolute top-1 w-1 h-1 bg-slate-600 rounded-full" />
+            <div className="absolute bottom-1 w-1 h-1 bg-slate-600 rounded-full" />
+            <div className="absolute left-1 w-1 h-1 bg-slate-600 rounded-full" />
+            <div className="absolute right-1 w-1 h-1 bg-slate-600 rounded-full" />
+
+            {/* Inner thumbstick knob */}
+            <div
+              className="w-9 h-9 bg-slate-800/80 rounded-full border border-slate-600 absolute shadow-lg flex items-center justify-center select-none pointer-events-none transition-transform duration-75"
+              style={{
+                transform: `translate(${joystickOffset.x * 0.7}px, ${joystickOffset.y * 0.7}px)`,
+                borderColor: joystickActive.current ? '#fbbf24' : '#64748b'
+              }}
+            >
+              <div className="w-3.5 h-3.5 bg-amber-500/30 rounded-full" />
+            </div>
+          </div>
+        </div>
+
+        {/* Right-side transparent actions bar */}
+        <div className="absolute bottom-4 right-4 z-30 flex items-center gap-3 select-none" id="transparent-actions-zone">
+          {/* Quiz Button (brings questions one by one) */}
+          <button
+            onClick={() => {
+              audioEngine.playSFX('click');
+              setShowQuizOverlay(true);
+            }}
+            className="w-12 h-12 bg-amber-500/20 hover:bg-amber-500/40 border border-amber-500/40 text-amber-400 rounded-full flex flex-col items-center justify-center shadow-lg active:scale-90 transition-all cursor-pointer backdrop-blur-xs"
+            title="Desafio SST"
+          >
+            <HelpCircle className="w-4 h-4 text-amber-400" />
+            <span className="text-[6px] uppercase font-black tracking-wider mt-0.5">SST Quiz</span>
+          </button>
+
+          {/* Quick Reaction Button for Pipe burst (Level 6) */}
+          {pipeBurstActive && (
+            <button
+              onClick={handlePipeBurstAction}
+              className="w-12 h-12 bg-rose-600/30 hover:bg-rose-600/50 border border-rose-500/50 text-rose-200 rounded-full flex flex-col items-center justify-center shadow-lg active:scale-90 transition-all cursor-pointer backdrop-blur-xs animate-pulse"
+              title="Proteger!"
+            >
+              <Shield className="w-4 h-4 text-white" />
+              <span className="text-[6px] uppercase font-black tracking-wider mt-0.5">Reagir</span>
+            </button>
+          )}
+
+          {/* Main Action A Button (Interagir / [E]) */}
+          <button
+            onClick={checkInteractions}
+            onTouchStart={(e) => {
+              if (e.cancelable) e.preventDefault();
+              checkInteractions();
+            }}
+            className="w-14 h-14 bg-blue-500/20 hover:bg-blue-500/40 border border-blue-500/40 text-blue-300 rounded-full shadow-lg flex flex-col items-center justify-center active:scale-90 transition-all cursor-pointer backdrop-blur-xs"
+            title="Interagir [E]"
+          >
+            <span className="text-[7px] uppercase font-black tracking-widest opacity-80">Ação</span>
+            <span className="text-xs font-black -mt-0.5">[E]</span>
+          </button>
+        </div>
 
         {/* QUICK TIME VALVE POPUP (Level 6) */}
         <AnimatePresence>
@@ -1052,80 +1298,93 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
 
-      {/* 2. Interactive Retro Handheld Gamepad (Tactile layout) */}
-      <div className="w-full mt-3 bg-slate-900/90 border-2 border-slate-800/80 rounded-[28px] p-4 flex justify-between items-center h-[170px] relative select-none shadow-xl" id="handheld-controller-deck">
-        
-        {/* Left Side: Tactile Joystick for multi-directional touch dragging */}
-        <div className="flex items-center justify-center pl-2 select-none" id="controller-joystick-zone">
-          <div
-            className="w-24 h-24 bg-slate-950/90 rounded-full border-[3px] border-slate-700/80 flex items-center justify-center relative touch-none select-none active:border-amber-500/60 shadow-inner transition-colors cursor-grab active:cursor-grabbing"
-            onTouchStart={handleJoystickStart}
-            onTouchMove={handleJoystickMove}
-            onTouchEnd={handleJoystickEnd}
-            onMouseDown={handleJoystickStart}
-            onMouseMove={handleJoystickMove}
-            onMouseUp={handleJoystickEnd}
-            onMouseLeave={handleJoystickEnd}
-          >
-            {/* Outer decorative guides */}
-            <div className="absolute top-1 w-1.5 h-1.5 bg-slate-700 rounded-full" />
-            <div className="absolute bottom-1 w-1.5 h-1.5 bg-slate-700 rounded-full" />
-            <div className="absolute left-1 w-1.5 h-1.5 bg-slate-700 rounded-full" />
-            <div className="absolute right-1 w-1.5 h-1.5 bg-slate-700 rounded-full" />
-
-            {/* Simulated cross lines */}
-            <div className="absolute inset-0 border-t border-b border-slate-900/40 w-full h-0 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <div className="absolute inset-0 border-l border-r border-slate-900/40 h-full w-0 left-1/2 -translate-x-1/2 pointer-events-none" />
-
-            {/* Joystick Inner Knob */}
-            <div
-              className="w-11 h-11 bg-slate-800 rounded-full border-2 border-slate-950 absolute shadow-2xl flex items-center justify-center text-[10px] font-black text-slate-400 select-none pointer-events-none"
-              style={{
-                transform: `translate(${joystickOffset.x}px, ${joystickOffset.y}px)`,
-                boxShadow: joystickActive.current ? '0 0 15px rgba(245, 158, 11, 0.4)' : 'none',
-                borderColor: joystickActive.current ? '#f59e0b' : '#090d16'
-              }}
+        {/* Dialogue Box Overlay (Directly superimposes dialogue on top of 16:9 canvas instead of dividing screen) */}
+        <AnimatePresence mode="wait">
+          {currentDialogue && (
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 15 }}
+              className="absolute bottom-2.5 left-2.5 right-2.5 z-40 bg-slate-950/95 border border-amber-500/70 p-2.5 rounded-2xl shadow-2xl"
+              id="canvas-dialogue-overlay"
             >
-              <div className="w-4 h-4 bg-amber-500/20 rounded-full border border-amber-500/40" />
-            </div>
-          </div>
-        </div>
+              <DialogueBox
+                node={currentDialogue}
+                onSelectChoice={(idx) => {
+                  if (currentDialogue.choices && currentDialogue.choices[idx].onSelect) {
+                    currentDialogue.choices[idx].onSelect?.();
+                  }
+                }}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {/* Center Section: Joystick instructions */}
-        <div className="flex flex-col items-center justify-center text-center opacity-60 px-2" id="controller-label-zone">
-          <span className="text-[8px] font-bold tracking-widest text-slate-500 uppercase">Analógico de Toque</span>
-          <span className="text-[7px] font-mono text-slate-500 uppercase mt-0.5">Arraste para mover</span>
-        </div>
+        {/* SST QUIZ OVERLAY MODAL */}
+        <AnimatePresence>
+          {showQuizOverlay && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-slate-950/90 backdrop-blur-xs flex items-center justify-center p-4 z-50 font-sans"
+              id="quiz-modal-overlay"
+            >
+              <motion.div
+                initial={{ scale: 0.95, y: 15 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.95, y: 15 }}
+                className="bg-slate-900/95 border-2 border-amber-500/40 max-w-[420px] w-full p-4 rounded-2xl shadow-2xl space-y-3 relative text-center"
+              >
+                <div className="flex items-center justify-between text-slate-400 text-[10px] uppercase tracking-wider font-bold">
+                  <span className="text-amber-400 font-mono flex items-center gap-1">
+                    <HelpCircle className="w-3.5 h-3.5 animate-pulse" /> Desafio de SST
+                  </span>
+                  <span className="text-rose-400 font-mono">
+                    Erros: {quizMistakes}/3
+                  </span>
+                </div>
 
-        {/* Right Side: Primary Action Button A (Interagir) and Secondary B (QTE) */}
-        <div className="flex items-center gap-4 pr-2 select-none" id="controller-buttons-zone">
-          
-          {/* Action B (QTE or Quick Snap) */}
-          <button
-            onClick={handlePipeBurstAction}
-            className={`w-12 h-12 bg-rose-600 border-[3px] border-slate-950 text-white rounded-full flex flex-col items-center justify-center shadow-lg active:scale-90 transition-transform cursor-pointer relative select-none ${
-              pipeBurstActive ? 'animate-pulse ring-4 ring-rose-500/30' : 'opacity-60'
-            }`}
-          >
-            <Shield className="w-4 h-4 text-white" />
-            <span className="text-[7px] uppercase tracking-widest font-extrabold mt-0.5 text-rose-200">Reagir</span>
-          </button>
+                <div className="space-y-1 mt-1 text-left">
+                  <h4 className="text-xs font-black text-white leading-normal">
+                    {quizQuestions[activeQuizQuestionIndex].text}
+                  </h4>
+                </div>
 
-          {/* Action A (Interagir) */}
-          <button
-            onClick={checkInteractions}
-            onTouchStart={(e) => {
-              if (e.cancelable) e.preventDefault();
-              checkInteractions();
-            }}
-            className="w-18 h-18 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 active:scale-90 text-slate-950 rounded-full shadow-2xl flex flex-col items-center justify-center border-[4px] border-slate-950 select-none cursor-pointer font-sans"
-          >
-            <span className="text-[9px] uppercase font-black tracking-widest text-slate-950/70 font-sans">Ação</span>
-            <span className="text-sm font-black -mt-1 font-sans">[E]</span>
-          </button>
-        </div>
+                <div className="flex flex-col gap-2 pt-1.5 text-left">
+                  {quizQuestions[activeQuizQuestionIndex].choices.map((choice, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => {
+                        audioEngine.playSFX('click');
+                        handleQuizAnswer(choice.isCorrect);
+                      }}
+                      className="w-full p-2.5 bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-amber-500/40 text-slate-200 hover:text-white rounded-xl text-[10px] font-medium transition-all text-left flex items-center gap-2 cursor-pointer group"
+                    >
+                      <span className="w-4.5 h-4.5 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center font-bold font-mono text-[8px] group-hover:bg-amber-500/10 group-hover:border-amber-500/40 shrink-0 text-slate-400 group-hover:text-amber-400">
+                        {String.fromCharCode(65 + idx)}
+                      </span>
+                      <span className="leading-tight flex-1">{choice.text}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Close Button to exit without answering */}
+                <button
+                  onClick={() => {
+                    audioEngine.playSFX('click');
+                    setShowQuizOverlay(false);
+                  }}
+                  className="absolute top-1 right-1 text-slate-400 hover:text-white p-1 cursor-pointer font-black text-xs"
+                  title="Fechar"
+                >
+                  ×
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
       </div>
 

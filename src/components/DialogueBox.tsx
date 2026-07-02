@@ -1,13 +1,48 @@
 import React from 'react';
 import { DialogueNode } from '../types';
 import { motion } from 'motion/react';
-import { Shield, Sparkles, AlertCircle, Heart } from 'lucide-react';
+import { 
+  Eye, 
+  ShieldCheck, 
+  AlertTriangle, 
+  Sparkles, 
+  MessageSquare, 
+  X, 
+  Check, 
+  ArrowRight 
+} from 'lucide-react';
 import { audioEngine } from '../audio';
 
 interface DialogueBoxProps {
   node: DialogueNode;
   onSelectChoice: (choiceIndex: number) => void;
 }
+
+const getChoiceIcon = (text: string) => {
+  const lower = text.toLowerCase();
+  if (lower.includes('inspecionar') || lower.includes('olhar') || lower.includes('verificar') || lower.includes('analisar')) {
+    return <Eye className="w-3.5 h-3.5 text-sky-400 shrink-0" />;
+  }
+  if (lower.includes('equipar') || lower.includes('vestir') || lower.includes('colocar') || lower.includes('proteger') || lower.includes('abafador')) {
+    return <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />;
+  }
+  if (lower.includes('retirar') || lower.includes('remover') || lower.includes('tirar') || lower.includes('desajustar') || lower.includes('errado') || lower.includes('fresta')) {
+    return <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />;
+  }
+  if (lower.includes('limpar') || lower.includes('lavar') || lower.includes('higienizar') || lower.includes('sabão') || lower.includes('pano')) {
+    return <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />;
+  }
+  if (lower.includes('conversar') || lower.includes('falar') || lower.includes('sinal') || lower.includes('apontar')) {
+    return <MessageSquare className="w-3.5 h-3.5 text-teal-400 shrink-0" />;
+  }
+  if (lower.includes('recusar') || lower.includes('negar') || lower.includes('não') || lower.includes('rejeitar')) {
+    return <X className="w-3.5 h-3.5 text-rose-500 shrink-0" />;
+  }
+  if (lower.includes('aceitar') || lower.includes('entendido') || lower.includes('seguir') || lower.includes('sim') || lower.includes('ir') || lower.includes('prosseguir') || lower.includes('voltar')) {
+    return <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />;
+  }
+  return <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />;
+};
 
 export const DialogueBox: React.FC<DialogueBoxProps> = ({ node, onSelectChoice }) => {
   const handleSelect = (idx: number) => {
@@ -26,13 +61,6 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({ node, onSelectChoice }
       default:
         return 'border-slate-500 bg-slate-950 text-slate-400';
     }
-  };
-
-  const getSpeakerName = (speaker: string) => {
-    if (speaker === 'supervisor') return 'Supervisor Carlos (Técnico de Segurança)';
-    if (speaker === 'saboteur') return 'Marcos (Colega Impaciente)';
-    if (speaker === 'player') return 'Você (Operador de Produção)';
-    return speaker;
   };
 
   // Generate SVG pixel-art style face based on avatar
@@ -114,45 +142,53 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({ node, onSelectChoice }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 30 }}
-      className="w-full bg-slate-900 border-2 border-amber-500/80 rounded-2xl p-5 md:p-6 shadow-2xl shadow-black/60 relative font-sans"
+      exit={{ opacity: 0, y: -15 }}
+      className="w-full flex gap-3 items-start font-sans select-none min-h-0"
     >
-      {/* Speaker Tag */}
-      <div className="absolute -top-3.5 left-6 bg-amber-500 text-slate-950 text-xs font-black px-4 py-1 rounded-full uppercase tracking-wider shadow">
-        {getSpeakerName(node.avatar)}
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-5 items-start mt-2">
-        {/* Visual representation */}
-        <div className={`border-2 rounded-xl overflow-hidden p-1 ${getAvatarColor(node.avatar)}`}>
+      {/* Avatar Column */}
+      <div className="flex flex-col items-center gap-1 shrink-0">
+        <div className={`border border-slate-800/60 rounded-xl overflow-hidden p-0.5 shadow-md ${getAvatarColor(node.avatar)}`}>
           {renderPixelAvatar(node.avatar)}
         </div>
+        <span className="text-[8px] font-black uppercase text-slate-400 bg-slate-900/60 px-1.5 py-0.5 rounded border border-slate-900/40 tracking-wider">
+          {node.avatar === 'supervisor' ? 'Carlos' : node.avatar === 'saboteur' ? 'Marcos' : node.avatar === 'player' ? 'Você' : 'Sistema'}
+        </span>
+      </div>
 
-        {/* Text and Choices */}
-        <div className="flex-1 space-y-4 w-full">
-          <p className="text-sm md:text-base font-medium leading-relaxed text-slate-100 font-sans">
-            {node.text}
-          </p>
+      {/* Speech Balloon Body */}
+      <div className="flex-1 bg-slate-950/95 border border-slate-800/80 rounded-2xl p-2.5 relative shadow-lg min-w-0">
+        {/* Bubble Tail */}
+        <div className="absolute top-4 -left-[5px] w-2.5 h-2.5 bg-slate-950/95 border-l border-b border-slate-800/80 transform rotate-45" />
 
-          {/* Render dialogue options */}
-          {node.choices && node.choices.length > 0 && (
-            <div className="grid grid-cols-1 gap-2.5 pt-2">
-              {node.choices.map((choice, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSelect(idx)}
-                  className="w-full text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/60 p-3.5 rounded-xl transition-all flex justify-between items-center group cursor-pointer text-xs md:text-sm"
-                >
-                  <span className="text-slate-200 group-hover:text-amber-400 font-medium transition-colors pr-4">
-                    {idx + 1}. {choice.text}
+        {/* Text */}
+        <p className="text-[10px] md:text-[11px] font-semibold leading-relaxed text-slate-100">
+          {node.text}
+        </p>
+
+        {/* Choices Inside Balloon */}
+        {node.choices && node.choices.length > 0 && (
+          <div className="grid grid-cols-1 gap-1.5 pt-2 mt-2 border-t border-slate-800/50">
+            {node.choices.map((choice, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleSelect(idx)}
+                className="w-full text-left bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/60 p-2 rounded-lg transition-all flex justify-between items-center group cursor-pointer text-[10px] gap-2"
+              >
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  {getChoiceIcon(choice.text)}
+                  <span className="text-slate-200 group-hover:text-amber-400 font-bold transition-colors leading-tight truncate">
+                    {choice.text}
                   </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+                </div>
+                <span className="text-[8px] font-mono text-slate-500 group-hover:text-amber-500 shrink-0">
+                  [{idx + 1}]
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </motion.div>
   );
